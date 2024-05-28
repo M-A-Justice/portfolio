@@ -44,8 +44,9 @@ const Saria = () => {
       setNosePress(true);
       setWaiting(true);
       setTimeout(() => {
+        setNosePress(false);
         setWaiting(false);
-      }, 4000);
+      }, 4500);
     }
   };
 

@@ -26,10 +26,10 @@ const App = () => {
   });
 
   const pages = [
-    <Saria />,
-    <TitleLayout title="About" component={About} />,
-    <TitleLayout title="Projects" component={Projects} />,
-    <TitleLayout title="Contact" component={Contact} />,
+    <Saria id="Saria" />,
+    <TitleLayout id="About" title="About" component={About} />,
+    <TitleLayout id="Projects" title="Projects" component={Projects} />,
+    <TitleLayout id="Contact" title="Contact" component={Contact} />,
   ];
 
   const handlePageChange = (e) => {

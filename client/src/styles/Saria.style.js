@@ -17,9 +17,9 @@ const openMouth = keyframes`
 const root = styled('img')`
   position: absolute;
   top: 30%;
-  left: 30%;
-  height: 50%;
-  width: 33%;
+  left: 28%;
+  height: auto;
+  width: 55%;
   transform: rotate(${(props) => (props.rotation ? props.rotation : 0)}deg);
 `;
 
@@ -31,41 +31,41 @@ export const Nose = styled(root)`
 `;
 
 export const NoseContainer = styled('div')`
-  display: grid;
   position: absolute;
-  width: ${(props) => props.width}px;
-  height: ${(props) => props.height}px;
   top: 30%;
-  left: 30%;
+  left: 28%;
+  height: auto;
+  width: 55%;
   z-index: 99;
   transform: rotate(${(props) => (props.rotation ? props.rotation : 0)}deg);
 `;
 
 export const NoseImage = styled('img')`
-  width: ${(props) => props.width}px;
-  height: ${(props) => props.height}px;
-  grid-column: 1;
-  grid-row: 1;
+  width: 100%;
+  height: auto;
 `;
 
 export const ClickableNoseContainer = styled('div')`
-  width: ${(props) => props.width}px;
-  height: ${(props) => props.height}px;
-  grid-column: 1;
-  grid-row: 1;
+  position: absolute;
+  top: 30%;
+  left: 28%;
+  width: 55%;
+  height: auto;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 export const ClickableNose = styled('button')`
   position: absolute;
-  height: 15%;
-  width: 17%;
-  top: 70%;
-  left: 45%;
+  width: 20%;
+  height: 20%;
   border-radius: 55%;
   z-index: 99;
   cursor: pointer;
   border: none;
-  background-color: rgb(0, 0, 0, 0);
+  background-color: rgb(255, 0, 0, 1);
 `;
 
 export const Eyes = styled(root)`
@@ -82,4 +82,7 @@ export const RightEyebrow = styled(root)`
 `;
 
 export const SariaContainer = styled('div')`
+  position: relative;
+  width: 100%;
+  height: 100%;
 `;

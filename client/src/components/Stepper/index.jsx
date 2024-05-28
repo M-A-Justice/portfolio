@@ -6,6 +6,7 @@ const Stepper = ({ pages, currentPage, setPage }) => (
     {
       pages.map((page, index) => (
         <Step
+          key={page.props.id}
           page={page}
           currentPage={currentPage}
           index={index}
