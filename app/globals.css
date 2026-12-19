@@ -815,7 +815,12 @@ footer > a:last-child {
   top: 0;
   float: right;
   z-index: 3;
-  background: var(--panel);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #0d2330b3;
+  backdrop-filter: blur(6px);
   padding: 6px;
   min-width: 44px;
   min-height: 44px;

@@ -167,6 +167,12 @@ test('wheel scrolling moves between pages', async ({ page }) => {
 
 for (const project of [
   {
+    name: 'Grizzly Gauge',
+    category: 'Software',
+    count: 16,
+    cover: '/images/grizzly-gauge/desktop-dashboard-orange.webp',
+  },
+  {
     name: 'Luna / Moon lithophane lamp',
     category: 'Making',
     count: 22,
@@ -327,55 +333,72 @@ test('mobile menu, filtering, and resume download work', async ({ page, request 
   expect(resume.headers()['content-type']).toContain('application/pdf');
 });
 
-for (const width of [320, 1440]) {
-  test(`Bear Hands Pro test-job PDFs can be previewed and downloaded at ${width}px`, async ({
-    page,
-    request,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Bear Hands Pro', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Bear Hands Pro' });
-    await expect(
-      dialog.getByRole('heading', { name: 'From inspection to deliverable.' }),
-    ).toBeVisible();
-    for (const document of [
+for (const documentProject of [
+  {
+    name: 'Bear Hands Pro',
+    directory: 'bear-hands-pro',
+    documents: [
       { title: 'Inspection report', file: 'test-job-inspection-report.pdf', pages: '6 PAGES' },
       { title: 'Repair proposal', file: 'test-job-repair-proposal.pdf', pages: '1 PAGE' },
-    ]) {
-      const card = dialog
-        .locator('.document-card')
-        .filter({ has: page.getByRole('heading', { name: document.title, exact: true }) });
-      await card.scrollIntoViewIfNeeded();
-      await expect(card.locator('.document-meta')).toContainText(document.pages);
-      await expect(card.getByRole('img')).toHaveJSProperty('complete', true);
-      expect(
-        await card.getByRole('img').evaluate((image) => (image as HTMLImageElement).naturalWidth),
-      ).toBeGreaterThan(0);
+    ],
+  },
+  {
+    name: 'Grizzly Gauge',
+    directory: 'grizzly-gauge',
+    documents: [
+      { title: 'Internal proposal', file: 'internal-proposal.pdf', pages: '2 PAGES' },
+      { title: 'Vendor proposal', file: 'vendor-proposal.pdf', pages: '1 PAGE' },
+    ],
+  },
+]) {
+  for (const width of [320, 1440]) {
+    test(`${documentProject.name} test-job PDFs can be previewed and downloaded at ${width}px`, async ({
+      page,
+      request,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await page.getByRole('button', { name: documentProject.name, exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: documentProject.name });
       await expect(
-        card.getByRole('link', {
-          name: `View ${document.title} PDF (opens in a new tab)`,
-          exact: true,
-        }),
-      ).toHaveAttribute('target', '_blank');
-      const response = await request.get(`/documents/bear-hands-pro/${document.file}`);
-      expect(response.ok()).toBe(true);
-      expect(response.headers()['content-type']).toContain('application/pdf');
-      expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
-      const download = page.waitForEvent('download');
-      await card.getByRole('link', { name: `Download ${document.title} PDF` }).click();
-      expect((await download).suggestedFilename()).toBe(document.file);
-    }
-    expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
-      true,
-    );
-    const scan = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(scan.violations).toEqual([]);
-  });
+        dialog.getByRole('heading', { name: 'From inspection to deliverable.' }),
+      ).toBeVisible();
+      for (const document of documentProject.documents) {
+        const card = dialog
+          .locator('.document-card')
+          .filter({ has: page.getByRole('heading', { name: document.title, exact: true }) });
+        await card.scrollIntoViewIfNeeded();
+        await expect(card.locator('.document-meta')).toContainText(document.pages);
+        await expect(card.getByRole('img')).toHaveJSProperty('complete', true);
+        expect(
+          await card.getByRole('img').evaluate((image) => (image as HTMLImageElement).naturalWidth),
+        ).toBeGreaterThan(0);
+        await expect(
+          card.getByRole('link', {
+            name: `View ${document.title} PDF (opens in a new tab)`,
+            exact: true,
+          }),
+        ).toHaveAttribute('target', '_blank');
+        const response = await request.get(
+          `/documents/${documentProject.directory}/${document.file}`,
+        );
+        expect(response.ok()).toBe(true);
+        expect(response.headers()['content-type']).toContain('application/pdf');
+        expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+        const download = page.waitForEvent('download');
+        await card.getByRole('link', { name: `Download ${document.title} PDF` }).click();
+        expect((await download).suggestedFilename()).toBe(document.file);
+      }
+      expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+        true,
+      );
+      const scan = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(scan.violations).toEqual([]);
+    });
+  }
 }
-
 for (const width of [320, 1440]) {
   test(`Luna lighting videos play silently and pause on close at ${width}px`, async ({
     page,

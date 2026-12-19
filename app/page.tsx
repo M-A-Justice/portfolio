@@ -299,8 +299,7 @@ export default function Home() {
           {filter === 'Software' && (
             <div className="work-footnote">
               <span>
-                <span className="orange">*</span> PROJECT SCREENSHOTS / GRIZZLY GAUGE IMAGE IS
-                ILLUSTRATIVE
+                <span className="orange">*</span> ACTUAL PROJECT SCREENSHOTS
               </span>
               <span>BUILT TO SOLVE REAL PROBLEMS.</span>
             </div>
@@ -321,17 +320,18 @@ export default function Home() {
               sizes="(max-width: 640px) 120px, 230px"
             />
             <span className="small-note">
-              ONE MIND.
+              FROM FIRST SKETCH
               <br />
-              MANY WAYS TO MAKE.
+              TO FINAL DETAIL.
             </span>
           </div>
           <div className="about-content">
             <h2>
               Hi, I’m Michael.
               <br />
-              An engineer with
-              <br />a <span className="serif">maker’s mindset.</span>
+              An engineer who loves
+              <br />
+              <span className="serif">bringing ideas to life.</span>
             </h2>
             <p>
               I’m a full stack software engineer with 6+ years of experience designing, building,
@@ -340,14 +340,16 @@ export default function Home() {
               infrastructure.
             </p>
             <p>
-              I care about software that makes a practical difference: faster queries, more reliable
-              applications, and workflows that save people time and money. Before my role at Den
-              Defenders, I taught web development and mentored students toward technology careers.
+              I care about software that makes a practical difference: intuitive interfaces, more
+              reliable applications, and workflows that save people time and money. Before my role
+              at Den Defenders, I taught web development and mentored students toward technology
+              careers.
             </p>
             <p>
-              Outside software, I work with Fusion 360 and Blender, bring designs to life through 3D
-              printing, and combine soldering and electronics engineering in animatronics projects.
-              That same curiosity and hands-on approach shape how I solve problems on screen.
+              Outside software, I use Fusion 360, Blender, and 3D printing to take projects from an
+              initial sketch to a finished piece. I enjoy working through the details of form,
+              materials, and assembly, especially when making something personal for someone. That
+              same attention to detail and hands-on approach shape how I solve problems on screen.
             </p>
             <div className="skill-groups">
               <div className="maker-skill-group">
