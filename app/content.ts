@@ -6,6 +6,16 @@ export const profile = {
   resume: '/resume/michael-justice-resume.pdf',
 };
 
+export const makerSkills = [
+  'Fusion 360',
+  'Blender',
+  '3D printing',
+  'Soldering',
+  'Sewing',
+  'Electronics engineering',
+  'Animatronics',
+];
+
 export type ProjectScreenshot = {
   src: string;
   alt: string;
@@ -13,6 +23,25 @@ export type ProjectScreenshot = {
   width: number;
   height: number;
   wide?: boolean;
+};
+
+export type ProjectDocument = {
+  title: string;
+  description: string;
+  src: string;
+  preview: string;
+  width: number;
+  height: number;
+  pages: number;
+  bytes: number;
+};
+
+export type ProjectVideo = {
+  src: string;
+  poster: string;
+  caption: string;
+  width: number;
+  height: number;
 };
 
 export type Project = {
@@ -27,6 +56,13 @@ export type Project = {
   imageWidth?: number;
   imageHeight?: number;
   screenshots?: ProjectScreenshot[];
+  gallery?: ProjectScreenshot[];
+  galleryDescription?: string;
+  mediaCredit?: string;
+  videos?: ProjectVideo[];
+  videoDescription?: string;
+  documents?: ProjectDocument[];
+  buildDetails?: { title: string; description: string }[];
   className: string;
   description: string;
   detail: string;
@@ -100,10 +136,123 @@ export const projects: Project[] = [
     category: 'Software',
     context: 'Den Defenders',
     tags: ['MongoDB', 'Sentry', 'Performance'],
-    image: '/images/code-workspace.jpg',
-    className: 'notes',
+    image: '/images/bear-hands-pro/desktop-reports-dashboard.webp',
+    imageAlt:
+      'Bear Hands Pro reports dashboard with inspection statuses, report checks, callbacks, and search controls.',
+    imageWidth: 1963,
+    imageHeight: 1300,
+    className: 'bear-hands-pro',
+    documents: [
+      {
+        title: 'Inspection report',
+        description:
+          'A six-page test-job report with inspection details, overview photos, and findings.',
+        src: '/documents/bear-hands-pro/test-job-inspection-report.pdf',
+        preview: '/images/bear-hands-pro/test-job-inspection-report-preview.webp',
+        width: 1200,
+        height: 1553,
+        pages: 6,
+        bytes: 286284,
+      },
+      {
+        title: 'Repair proposal',
+        description: 'A test-job proposal presenting recommended repairs and itemized pricing.',
+        src: '/documents/bear-hands-pro/test-job-repair-proposal.pdf',
+        preview: '/images/bear-hands-pro/test-job-repair-proposal-preview.webp',
+        width: 1200,
+        height: 1553,
+        pages: 1,
+        bytes: 259998,
+      },
+    ],
+    screenshots: [
+      {
+        src: '/images/bear-hands-pro/desktop-inspection-form.webp',
+        width: 1965,
+        height: 1302,
+        alt: 'Desktop inspection workflow with job lookup, client information, and appliance overview fields.',
+        caption: 'Desktop / Inspection setup and client information',
+        wide: true,
+      },
+      {
+        src: '/images/bear-hands-pro/desktop-company-settings.webp',
+        width: 1965,
+        height: 1300,
+        alt: 'Company settings with report preferences, inspection types, and a reorderable inspection checklist.',
+        caption: 'Desktop / Company preferences and inspection configuration',
+        wide: true,
+      },
+      {
+        src: '/images/bear-hands-pro/desktop-marketing.webp',
+        width: 1963,
+        height: 1300,
+        alt: 'Bear Hands Pro marketing page introducing chimney inspection software and report generation.',
+        caption: 'Desktop / Public-facing product website',
+        wide: true,
+      },
+      {
+        src: '/images/bear-hands-pro/tablet-reports-dashboard.webp',
+        width: 766,
+        height: 1024,
+        alt: 'Tablet reports dashboard with inspection status columns, filters, search, and a horizontally scrollable table.',
+        caption: 'Tablet / Reports dashboard',
+        wide: true,
+      },
+      {
+        src: '/images/bear-hands-pro/tablet-inspection-form.webp',
+        width: 764,
+        height: 1022,
+        alt: 'Tablet inspection form with progress navigation, job lookup, and stacked client information fields.',
+        caption: 'Tablet / Inspection workflow',
+        wide: true,
+      },
+      {
+        src: '/images/bear-hands-pro/tablet-company-settings.webp',
+        width: 766,
+        height: 1023,
+        alt: 'Tablet company settings with organization details and reporting preference switches.',
+        caption: 'Tablet / Company settings',
+        wide: true,
+      },
+      {
+        src: '/images/bear-hands-pro/tablet-marketing.webp',
+        width: 765,
+        height: 1022,
+        alt: 'Tablet marketing page showing the chimney inspection product introduction and responsive device imagery.',
+        caption: 'Tablet / Product website',
+        wide: true,
+      },
+      {
+        src: '/images/bear-hands-pro/mobile-reports-dashboard.webp',
+        width: 370,
+        height: 663,
+        alt: 'Mobile reports dashboard with compact search, report tabs, and a scrollable inspection table.',
+        caption: 'Mobile / Reports dashboard',
+      },
+      {
+        src: '/images/bear-hands-pro/mobile-inspection-form.webp',
+        width: 373,
+        height: 666,
+        alt: 'Mobile inspection workflow showing progress controls, job lookup, and client details.',
+        caption: 'Mobile / Inspection setup',
+      },
+      {
+        src: '/images/bear-hands-pro/mobile-company-settings.webp',
+        width: 371,
+        height: 666,
+        alt: 'Mobile company settings with organization information and report configuration fields.',
+        caption: 'Mobile / Company settings',
+      },
+      {
+        src: '/images/bear-hands-pro/mobile-marketing.webp',
+        width: 372,
+        height: 664,
+        alt: 'Mobile Bear Hands Pro website with product introduction, a demo call to action, and stacked benefit sections.',
+        caption: 'Mobile / Product website',
+      },
+    ],
     description:
-      'Production engineering focused on faster data access, application reliability, and resolving distributed application failures.',
+      'Production engineering for a chimney inspection and reporting platform, focused on faster data access, application reliability, and resolving distributed application failures.',
     detail:
       'Rewrote nested MongoDB query logic and indexing strategies to reduce backend data retrieval times by 95%. Configured full-stack monitoring and alerting through Sentry, reaching 98% crash-free production sessions, and guided technical direction as the primary engineering resource.',
     outcome: '95% reduction in backend data retrieval time. 98% crash-free production sessions.',
@@ -111,7 +260,7 @@ export const projects: Project[] = [
   },
   {
     id: '03',
-    title: 'A clearer view of the data.',
+    title: 'Inspections, organized by project.',
     name: 'Grizzly Gauge',
     category: 'Software',
     context: 'Den Defenders',
@@ -119,10 +268,10 @@ export const projects: Project[] = [
     image: '/images/electronics.jpg',
     className: 'hardware',
     description:
-      'An end-to-end application pairing responsive, interactive data dashboards with a scalable backend.',
+      'An internal security door inspection tool forked from Bear Hands Pro and redesigned around projects.',
     detail:
-      'Architected React and Redux interfaces with reusable components and Styled Components. Built REST APIs in Node.js and Express to translate client requests into secure database transactions in MongoDB.',
-    outcome: 'Delivered frontend architecture, backend APIs, and database integration.',
+      'I adapted the Bear Hands Pro foundation for security door inspections, introducing a cart and project page between the dashboard and inspection forms. The workflow groups inspections by project, supported by React and Redux interfaces, Node.js and Express REST APIs, and MongoDB.',
+    outcome: 'Adapted an existing inspection platform into a project-based internal workflow.',
     url: null,
   },
   {
@@ -132,13 +281,730 @@ export const projects: Project[] = [
     category: 'Software',
     context: 'Den Defenders',
     tags: ['Next.js', 'AWS S3', 'Automation'],
-    image: '/images/software-workspace.jpg',
-    className: 'software',
+    image: '/images/video-interview/desktop-video-review.webp',
+    imageAlt:
+      'Video interview platform showing candidate selection, recorded video playback, and interview downloads.',
+    imageWidth: 1622,
+    imageHeight: 1274,
+    className: 'video-interview',
+    screenshots: [
+      {
+        src: '/images/video-interview/mobile-video-review.webp',
+        width: 371,
+        height: 663,
+        alt: 'Mobile video review with recorded playback, candidate selection, and a Download All as ZIP action.',
+        caption: 'Mobile / Recorded video review and downloads',
+      },
+      {
+        src: '/images/video-interview/candidate-welcome.webp',
+        width: 1869,
+        height: 1270,
+        alt: 'Candidate welcome screen with interview instructions, question count, time limits, and a Begin Interview button.',
+        caption: 'Candidate experience / Welcome and preparation',
+        wide: true,
+      },
+      {
+        src: '/images/video-interview/candidate-recording-review.webp',
+        width: 1867,
+        height: 1271,
+        alt: 'Candidate recording review with a video preview, retake and submit buttons, and question progress.',
+        caption: 'Candidate experience / Review, retake, and submit',
+        wide: true,
+      },
+      {
+        src: '/images/video-interview/desktop-dashboard-light.webp',
+        width: 1388,
+        height: 1273,
+        alt: 'Light-theme interview dashboard showing search, job filters, candidate cards, and interview statuses.',
+        caption: 'Desktop / Interview management in light mode',
+        wide: true,
+      },
+      {
+        src: '/images/video-interview/desktop-dashboard-dark.webp',
+        width: 1849,
+        height: 1270,
+        alt: 'Dark-theme interview dashboard with search, filters, and candidate interview cards.',
+        caption: 'Desktop / Interview management in dark mode',
+        wide: true,
+      },
+      {
+        src: '/images/video-interview/create-interview.webp',
+        width: 1428,
+        height: 1272,
+        alt: 'New interview form with candidate details, position selection, interview questions, and a link generation action.',
+        caption: 'Desktop / Create an interview and generate a link',
+        wide: true,
+      },
+      {
+        src: '/images/video-interview/desktop-settings.webp',
+        width: 1463,
+        height: 1270,
+        alt: 'Application settings for recording duration, upload limits, and email notifications.',
+        caption: 'Desktop / Application and email configuration',
+        wide: true,
+      },
+      {
+        src: '/images/video-interview/tablet-dashboard.webp',
+        width: 764,
+        height: 1018,
+        alt: 'Tablet interview dashboard with stacked candidate cards and search and filter controls.',
+        caption: 'Tablet / Responsive interview dashboard',
+        wide: true,
+      },
+      {
+        src: '/images/video-interview/mobile-dashboard.webp',
+        width: 374,
+        height: 663,
+        alt: 'Mobile interview dashboard with search, job filters, and a candidate card.',
+        caption: 'Mobile / Interview dashboard',
+      },
+      {
+        src: '/images/video-interview/mobile-navigation.webp',
+        width: 368,
+        height: 662,
+        alt: 'Mobile navigation drawer with dashboard, settings, theme, and sign-out controls.',
+        caption: 'Mobile / Navigation and theme controls',
+      },
+      {
+        src: '/images/video-interview/mobile-settings.webp',
+        width: 372,
+        height: 667,
+        alt: 'Mobile settings screen with stacked application configuration fields.',
+        caption: 'Mobile / Application settings',
+      },
+    ],
     description:
       'A custom video interview application with automated storage, immediate playback, and candidate email workflows.',
     detail:
       'Designed and developed the Next.js application with AWS S3 integration. Automated candidate communications and interview management, eliminating reliance on third-party software and reducing company costs by approximately $3,500 per month.',
     outcome: 'Approximately $3,500 per month saved by replacing third-party software.',
+    url: null,
+  },
+  {
+    id: '05',
+    title: 'An eye that comes to life.',
+    name: 'Barad-dûr / Eye of Sauron totem',
+    category: 'Making',
+    context: 'Personal project',
+    tags: ['CAD', '3D printing', 'Electronics', 'Animatronics', 'Programming'],
+    image: '/images/barad-dur-totem/finished-totem.webp',
+    imageAlt: 'Finished Eye of Sauron totem illuminated while in use.',
+    imageWidth: 1440,
+    imageHeight: 1440,
+    className: 'maker-totem',
+    gallery: [
+      {
+        src: '/images/barad-dur-totem/cad-mechanical-overview.webp',
+        width: 618,
+        height: 783,
+        alt: 'CAD model of the tower-inspired shell and eye mechanism.',
+        caption: 'Design / Mechanical overview',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/cad-front-assembly.webp',
+        width: 845,
+        height: 921,
+        alt: 'Front view of the modeled eye and tower assembly.',
+        caption: 'Design / Front assembly',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/cad-eye-assembly.webp',
+        width: 986,
+        height: 637,
+        alt: 'CAD close-up of the eye, pupil, and pivot supports.',
+        caption: 'Design / Eye assembly and pivot supports',
+        wide: true,
+      },
+      {
+        src: '/images/barad-dur-totem/cad-full-totem-front.webp',
+        width: 384,
+        height: 1078,
+        alt: 'CAD front view of the complete totem on its pole.',
+        caption: 'Design / Full totem proportions',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/cad-full-totem-perspective.webp',
+        width: 345,
+        height: 1078,
+        alt: 'Perspective CAD view of the tower and pole assembly.',
+        caption: 'Design / Full assembly perspective',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/printed-eye-backplate.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Printed eye backplate with mounting features.',
+        caption: 'Fabrication / Printed eye backplate',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/printed-eye-housing-side.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Side view of the printed eye housing.',
+        caption: 'Fabrication / Eye housing side profile',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/printed-eye-housing-interior.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Interior of the printed eye housing and mounting points.',
+        caption: 'Fabrication / Interior mounting features',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/electronics-prototype.webp',
+        width: 1280,
+        height: 1600,
+        alt: 'Prototype controller and wiring connected on the workbench.',
+        caption: 'Electronics / Controller and wiring prototype',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/led-wiring-bench.webp',
+        width: 1600,
+        height: 721,
+        alt: 'LED strip connected to the control electronics on the bench.',
+        caption: 'Electronics / LED wiring and bench testing',
+        wide: true,
+      },
+      {
+        src: '/images/barad-dur-totem/printing-eye-housing.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Eye housing being fabricated on a 3D printer.',
+        caption: 'Fabrication / Printing the eye housing',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/eye-diffuser-fit-check.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Eye-shaped assembly during a diffuser fit check.',
+        caption: 'Assembly / Diffuser fit check',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/eye-pupil-fit-check.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Eye assembly fitted with the dark pupil.',
+        caption: 'Assembly / Pupil and eye fit check',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/illuminated-eye-bench.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Illuminated orange eye during a workbench test.',
+        caption: 'Lighting / Illuminated eye test',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/printing-tower-body.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Tower body being printed on a 3D printer.',
+        caption: 'Fabrication / Printing the tower body',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/tower-print-height-check.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Tower print with a tape measure alongside it.',
+        caption: 'Fabrication / Checking print height',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/printed-tower-body.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Completed dark tower shell alongside a tape measure.',
+        caption: 'Fabrication / Printed tower shell',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/assembled-tower.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Eye and tower sections assembled into the totem.',
+        caption: 'Assembly / Eye and tower together',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/outdoor-test-cool-light.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Assembled totem mounted for an outdoor lighting test.',
+        caption: 'Testing / Outdoor lighting and assembly',
+        wide: false,
+      },
+      {
+        src: '/images/barad-dur-totem/outdoor-test-fire-light.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Finished tower with the eye glowing orange during an outdoor test.',
+        caption: 'Testing / Fire lighting outdoors',
+        wide: false,
+      },
+    ],
+    videos: [
+      {
+        src: '/videos/barad-dur-totem/eye-movement.mp4',
+        poster: '/images/barad-dur-totem/eye-movement-poster.webp',
+        width: 1280,
+        height: 630,
+        caption: 'Eye movement / Bench test',
+      },
+      {
+        src: '/videos/barad-dur-totem/indoor-servo-test.mp4',
+        poster: '/images/barad-dur-totem/indoor-servo-test-poster.webp',
+        width: 720,
+        height: 1280,
+        caption: 'Servo motion / Assembled indoor test',
+      },
+      {
+        src: '/videos/barad-dur-totem/led-lighting-test.mp4',
+        poster: '/images/barad-dur-totem/led-lighting-test-poster.webp',
+        width: 626,
+        height: 1280,
+        caption: 'Electronics / LED lighting test',
+      },
+      {
+        src: '/videos/barad-dur-totem/fire-lighting-test.mp4',
+        poster: '/images/barad-dur-totem/fire-lighting-test-poster.webp',
+        width: 630,
+        height: 1280,
+        caption: 'Lighting / Fire animation',
+      },
+      {
+        src: '/videos/barad-dur-totem/outdoor-assembly-test.mp4',
+        poster: '/images/barad-dur-totem/outdoor-assembly-test-poster.webp',
+        width: 720,
+        height: 1280,
+        caption: 'Full assembly / Outdoor movement test',
+      },
+      {
+        src: '/videos/barad-dur-totem/outdoor-assembly-test-alt.mp4',
+        poster: '/images/barad-dur-totem/outdoor-assembly-test-alt-poster.webp',
+        width: 720,
+        height: 1280,
+        caption: 'Full assembly / Second outdoor test',
+      },
+    ],
+    galleryDescription:
+      'From CAD models and printed parts to electronics, assembly, and the finished totem. Select any image to view it at full size in a new tab.',
+    mediaCredit:
+      'Personal project. Original design models, build photos, and working demonstrations of my Barad-dûr-inspired totem.',
+    description:
+      'An animatronic Eye of Sauron totem inspired by Barad-dûr. I designed the parts, 3D-printed the structure, assembled the mechanics and electronics, and programmed the eye movement and lighting.',
+    detail:
+      'The build combines a printed tower shell and eye housing with servo-driven movement and animated LEDs. Two battery-powered ESP controllers communicate through ESP-NOW packets, letting the pole controls cycle through programmed lighting profiles and eye movements. I iterated through CAD models, fit checks, bench tests, and indoor and outdoor assembly tests before putting the finished totem to use.',
+    buildDetails: [
+      {
+        title: 'Tower controller · ESP8266',
+        description:
+          'An ESP8266 at the top of the tower drives the LEDs and eye servos. A power bank supplies the tower electronics.',
+      },
+      {
+        title: 'Pole controls · ESP32-C3',
+        description:
+          'An ESP32-C3 in the pole-mounted controls runs from an 18650 cell, keeping the controls independently powered.',
+      },
+      {
+        title: 'Wireless link · ESP-NOW',
+        description:
+          'The two ESP devices use ESP-NOW to communicate and send control packets between the pole controls and the tower.',
+      },
+      {
+        title: 'Mode-based control logic',
+        description:
+          'The brain tracks two main states: LED_MODE and SERVO_MODE. The selected mode lets me cycle through preprogrammed color profiles or eye-movement routines.',
+      },
+    ],
+    outcome:
+      'A complete working totem, from CAD and fabrication to programmed motion and lighting.',
+    url: null,
+  },
+  {
+    id: '06',
+    title: 'A photograph, brought to light.',
+    name: 'Kolohe / Lithophane lamp',
+    category: 'Making',
+    context: 'First commission',
+    tags: ['3D modeling', 'Lithophane', '3D printing', 'Assembly'],
+    image: '/images/kolohe-litho-lamp/assembled-lamp.webp',
+    imageAlt: 'Completed lithophane lamp with a portrait panel and spiral-patterned shade.',
+    imageWidth: 1107,
+    imageHeight: 1600,
+    className: 'lithophane-lamp',
+    gallery: [
+      {
+        src: '/images/kolohe-litho-lamp/design-model.webp',
+        width: 1200,
+        height: 1600,
+        alt: 'Digital model of the sculptural lamp shade with an integrated portrait panel.',
+        caption: 'Design / Digital lamp model',
+        wide: false,
+      },
+      {
+        src: '/images/kolohe-litho-lamp/printed-shade-and-base.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Lamp shade being 3D-printed, with the separate base on the printer bed.',
+        caption: 'Fabrication / Printing the shade and base',
+        wide: false,
+      },
+      {
+        src: '/images/kolohe-litho-lamp/lithophane-portrait-detail.webp',
+        width: 1212,
+        height: 1600,
+        alt: 'The portrait panel within the spiraling printed lamp shade.',
+        caption: 'Design / Lithophane portrait detail',
+        wide: false,
+      },
+      {
+        src: '/images/kolohe-litho-lamp/personalized-kolohe-detail.webp',
+        width: 1280,
+        height: 1600,
+        alt: 'The name Kolohe integrated into the top of the printed shade.',
+        caption: 'Personalization / Kolohe detail',
+        wide: false,
+      },
+    ],
+    galleryDescription:
+      'My first commissioned project, from digital model and printed parts to the finished personalized lamp. Select an image to view it at full size in a new tab.',
+    mediaCredit:
+      'My first commissioned maker project. Original design and build images of the Kolohe lithophane lamp.',
+    description:
+      'My first commissioned maker project: a custom lithophane lamp that I designed and built. It combines a portrait panel with a sculptural, spiral-patterned shade and a personalized Kolohe detail.',
+    detail:
+      'I developed the lamp’s form, integrated the lithophane into the shade, 3D-printed the components, and assembled the finished piece. The gallery follows the digital model, fabrication, and personalized details.',
+    outcome:
+      'My first commission: a custom lamp taken from digital design to a finished physical object.',
+    url: null,
+  },
+  {
+    id: '07',
+    title: 'Made in memory of Mocha.',
+    name: 'Mocha / Lithophane lamp & plant holder',
+    category: 'Making',
+    context: 'First lithophane lamp',
+    tags: ['Lithophane', '3D design', '3D printing', 'Lighting', 'Plant holder'],
+    image: '/images/mocha-litho-lamp/completed-memorial-lamp.webp',
+    imageAlt:
+      'Completed Mocha lithophane lamp illuminated with photographs of Mocha and an upper section designed as a plant holder.',
+    imageWidth: 1200,
+    imageHeight: 1600,
+    className: 'lithophane-lamp',
+    gallery: [
+      {
+        src: '/images/mocha-litho-lamp/original-concept-sketch.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Original hand-drawn sketch showing the lamp body, lighting, and upper plant-holder section.',
+        caption: 'Original concept / Hand-drawn sketch',
+        wide: false,
+      },
+    ],
+    galleryDescription:
+      'Two moments from my first lithophane lamp: the original sketch and the completed gift. Select the image to view it at full size in a new tab.',
+    mediaCredit:
+      'Personal gift in memory of Mocha. Original concept sketch and a photograph of the finished lamp.',
+    description:
+      'My first lithophane lamp, designed as both a lamp and a plant holder. I made it for a dear friend after she lost Mocha, her best friend.',
+    detail:
+      'The project began with a hand-drawn sketch. The illuminated lithophane panels carry photographs of Mocha, while the upper section was designed to hold a plant. The two images show that first idea and the finished lamp.',
+    outcome: 'A memorial gift with two purposes: a light and a place for a plant.',
+    url: null,
+  },
+  {
+    id: '08',
+    title: 'A little moon, in memory of Luna.',
+    name: 'Luna / Moon lithophane lamp',
+    category: 'Making',
+    context: 'Memorial gift',
+    tags: [
+      'Lithophane',
+      '3D modeling',
+      '3D printing',
+      'ESP32-C3',
+      'Capacitive touch',
+      'Electronics engineering',
+    ],
+    image: '/images/luna-moon-litho-lamp/completed-moon-lamp.webp',
+    imageAlt: 'Completed moon lamp resting on its star-shaped stand',
+    imageWidth: 721,
+    imageHeight: 1600,
+    className: 'lithophane-lamp',
+    description:
+      'A moon-shaped lithophane lamp I created for a good friend after the unexpected loss of her beloved cat, Luna. A personal memorial, shaped by hand and brought to light with custom electronics.',
+    detail:
+      'I took the project from the original sketch through CAD, Blender moon renders, print preparation in Cura, fabrication, wiring, and assembly. The lamp was originally designed with battery power in mind, but I dropped that plan midway through development and switched to wall power. The early CAD models explored how large the lighting core could be. I later redesigned that support into the curved inner core used in the finished lamp, with LEDs attached. An initial light test came before LED programming; the first completed lighting test ran on wall power. Inside the moon is an ESP32-C3 that I programmed to drive the lighting, with a capacitive touch sensor for control.',
+    buildDetails: [
+      {
+        title: 'Design & fabrication',
+        description:
+          'Early CAD tests explored the core size and support geometry. I redesigned these into the curved inner core that ultimately held the LEDs, then printed, finished, and assembled the lamp parts.',
+      },
+      {
+        title: 'Lighting · ESP32-C3',
+        description:
+          'An ESP32-C3 runs the lighting code I programmed for the lamp. The build videos show color profiles and lighting animations.',
+      },
+      {
+        title: 'Power design evolution',
+        description:
+          'Battery power was part of the original design. I scrapped that plan midway through development and moved to wall power for the completed lamp.',
+      },
+      {
+        title: 'Capacitive touch',
+        description:
+          'A capacitive touch sensor provides a touch-based way to control the lighting.',
+      },
+    ],
+    gallery: [
+      {
+        src: '/images/luna-moon-litho-lamp/original-concept-sketch.webp',
+        width: 1200,
+        height: 1600,
+        alt: 'Original hand-drawn concept for the moon lamp and lighting core',
+        caption: 'Original hand-drawn concept for the moon lamp and lighting core',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/touch-control-sketch.webp',
+        width: 1200,
+        height: 1600,
+        alt: 'Hand-drawn control and sensor layout',
+        caption: 'Hand-drawn control and sensor layout',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/moon-shell-cad.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Early CAD model testing how large the inner core could be inside the moon shell',
+        caption: 'Early CAD / Testing core size',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/internal-layout-cad.webp',
+        width: 1073,
+        height: 985,
+        alt: 'CAD view of the internal lamp layout',
+        caption: 'CAD view of the internal lamp layout',
+        wide: true,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/led-core-cad.webp',
+        width: 720,
+        height: 870,
+        alt: 'Early CAD test of the lighting core, before the curved-core redesign',
+        caption: 'Early core design / CAD test',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/led-core-detail-cad.webp',
+        width: 529,
+        height: 846,
+        alt: 'Detailed view of an early lighting-core CAD test, before the curved-core redesign',
+        caption: 'Early core design / Support detail',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/led-core-assembly-cad.webp',
+        width: 677,
+        height: 883,
+        alt: 'Assembly view of an early lighting-core CAD test, before the curved-core redesign',
+        caption: 'Early core design / Assembly test',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/moon-surface-detail.webp',
+        width: 1600,
+        height: 1580,
+        alt: 'Blender render showing the detailed lunar surface of the moon model',
+        caption: 'Blender render / Lunar surface detail',
+        wide: true,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/printed-moon-shell.webp',
+        width: 958,
+        height: 774,
+        alt: 'Blender render of the moon model before fabrication',
+        caption: 'Blender render / Moon model',
+        wide: true,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/moon-render.webp',
+        width: 1600,
+        height: 1200,
+        alt: 'Moon lamp model displayed in Cura slicer for print preparation',
+        caption: 'Print preparation / Moon in Cura slicer',
+        wide: true,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/printed-moon-surface.webp',
+        width: 1600,
+        height: 721,
+        alt: 'Close view of the printed lunar surface',
+        caption: 'Close view of the printed lunar surface',
+        wide: true,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/warm-light-test.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Moon shell illuminated with warm light during a test before the LEDs were programmed',
+        caption: 'Early light test / Before LED programming',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/star-shaped-stand.webp',
+        width: 1200,
+        height: 1600,
+        alt: 'Freshly printed star-shaped base showing corners that needed heating and sanding to smooth',
+        caption: 'Base finishing / Corners to heat and sand',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/printed-lighting-core.webp',
+        width: 1200,
+        height: 1600,
+        alt: 'Redesigned curved lighting core after printing, before the LEDs were attached',
+        caption: 'Redesigned core / Curved printed support',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/wired-lighting-core.webp',
+        width: 1200,
+        height: 1600,
+        alt: 'Redesigned curved lighting core with LEDs attached during assembly',
+        caption: 'Core assembly / LEDs on the curved support',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/controller-wiring.webp',
+        width: 1200,
+        height: 1600,
+        alt: 'Controller and wiring inside the lamp base',
+        caption: 'Controller and wiring inside the lamp base',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/electronics-bench-test.webp',
+        width: 1600,
+        height: 1200,
+        alt: 'LED core and controller connected on the workbench',
+        caption: 'LED core and controller connected on the workbench',
+        wide: true,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/pastel-light-test.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Moon lamp illuminated with pastel colors during the first completed test on wall power',
+        caption: 'First completed test / Wall power',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/assembled-unlit-lamp.webp',
+        width: 721,
+        height: 1600,
+        alt: 'Assembled moon lamp with the lighting off',
+        caption: 'Assembled moon lamp with the lighting off',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/red-light-test.webp',
+        width: 1200,
+        height: 1600,
+        alt: 'Moon lamp illuminated in red',
+        caption: 'Moon lamp illuminated in red',
+        wide: false,
+      },
+      {
+        src: '/images/luna-moon-litho-lamp/blue-light-test.webp',
+        width: 595,
+        height: 704,
+        alt: 'Completed moon lamp illuminated in blue',
+        caption: 'Completed moon lamp illuminated in blue',
+        wide: false,
+      },
+    ],
+    galleryDescription:
+      'Follow the development from sketches and early CAD tests through Blender renders, Cura print preparation, printed parts, the curved-core redesign, wiring, and completed lighting tests. The red and blue views of the finished lamp are paired at the end. Select any image to view it at full size in a new tab.',
+    mediaCredit:
+      'Personal memorial gift for a friend in memory of her cat Luna. Original sketches, design images, build photos, and demonstrations.',
+    videos: [
+      {
+        src: '/videos/luna-moon-litho-lamp/lighting-core-bench-test.mp4',
+        poster: '/images/luna-moon-litho-lamp/lighting-core-bench-test-poster.webp',
+        caption: 'Electronics / Lighting core bench test',
+        width: 960,
+        height: 1280,
+      },
+      {
+        src: '/videos/luna-moon-litho-lamp/chase-core-test.mp4',
+        poster: '/images/luna-moon-litho-lamp/chase-core-test-poster.webp',
+        caption: 'Lighting core / Chase test',
+        width: 960,
+        height: 1280,
+      },
+      {
+        src: '/videos/luna-moon-litho-lamp/chase-animation.mp4',
+        poster: '/images/luna-moon-litho-lamp/chase-animation-poster.webp',
+        caption: 'Lighting / Chase animation',
+        width: 1024,
+        height: 1280,
+      },
+      {
+        src: '/videos/luna-moon-litho-lamp/rainbow-core-test.mp4',
+        poster: '/images/luna-moon-litho-lamp/rainbow-core-test-poster.webp',
+        caption: 'Lighting core / Rainbow color test',
+        width: 960,
+        height: 1280,
+      },
+      {
+        src: '/videos/luna-moon-litho-lamp/rainbow-animation.mp4',
+        poster: '/images/luna-moon-litho-lamp/rainbow-animation-poster.webp',
+        caption: 'Lighting / Rainbow animation',
+        width: 1024,
+        height: 1280,
+      },
+      {
+        src: '/videos/luna-moon-litho-lamp/assembled-moon-lighting.mp4',
+        poster: '/images/luna-moon-litho-lamp/assembled-moon-lighting-poster.webp',
+        caption: 'Assembly / Illuminated moon shell',
+        width: 960,
+        height: 1280,
+      },
+      {
+        src: '/videos/luna-moon-litho-lamp/pastel-moon-lighting.mp4',
+        poster: '/images/luna-moon-litho-lamp/pastel-moon-lighting-poster.webp',
+        caption: 'First completed test / Pastel lighting on wall power',
+        width: 720,
+        height: 1280,
+      },
+      {
+        src: '/videos/luna-moon-litho-lamp/touch-control-demonstration.mp4',
+        poster: '/images/luna-moon-litho-lamp/touch-control-demonstration-poster.webp',
+        caption: 'Touch control / Completed moon lamp',
+        width: 720,
+        height: 1280,
+      },
+    ],
+    videoDescription:
+      'From exposed-core bench tests and lighting animations to assembled-lamp tests and finished touch control. These silent clips are arranged by development stage and play on demand.',
+    outcome:
+      'A personal memorial lamp combining a moon lithophane, programmed lighting, and capacitive touch control.',
     url: null,
   },
 ];

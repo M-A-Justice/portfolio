@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { profile, projects } from './content';
+import OrbitalRings from './orbital-rings';
+import { makerSkills, profile, projects } from './content';
 import type { Project } from './content';
 import {
   ArrowDown,
@@ -19,10 +20,43 @@ import {
 } from 'lucide-react';
 
 type Category = 'All work' | 'Software' | 'Making';
+const workCopy = {
+  Software: {
+    heading: 'Built for real people.',
+    subheading: 'Measured by real impact.',
+    introduction: ['Four production applications.', 'From interface to infrastructure.'],
+    note: 'SELECTED CONTRIBUTIONS AT DEN DEFENDERS',
+  },
+  'All work': {
+    heading: 'Thoughtfully Engineered.',
+    subheading: 'Personally Made.',
+    introduction: ['Explore the things I build.', 'On screen and beyond.'],
+    note: 'SOFTWARE & HANDS-ON BUILDS',
+  },
+  Making: {
+    heading: 'Designed digitally.',
+    subheading: 'Made tangible.',
+    introduction: [
+      'From 3D design to animatronics.',
+      'Design, fabrication, electronics, and code.',
+    ],
+    note: 'FROM THE WORKBENCH',
+  },
+};
+const portfolioPages = [
+  { id: 'home', label: 'Home' },
+  { id: 'work', label: 'Work' },
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'contact', label: 'Contact' },
+];
 export default function Home() {
-  const [filter, setFilter] = useState<Category>('All work');
+  const [activePage, setActivePage] = useState('home');
+  const [filter, setFilter] = useState<Category>('Software');
+  const copy = workCopy[filter];
   const [menuOpen, setMenuOpen] = useState(false);
   const [selected, setSelected] = useState<Project | null>(null);
+  const projectGallery = selected?.gallery ?? selected?.screenshots;
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -30,6 +64,18 @@ export default function Home() {
   const visibleProjects = projects.filter(
     (project) => filter === 'All work' || project.category === filter,
   );
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActivePage(entry.target.id);
+        }
+      },
+      { rootMargin: '-20% 0px -65% 0px', threshold: 0 },
+    );
+    document.querySelectorAll('.page-panel').forEach((panel) => observer.observe(panel));
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     if (selected) {
       dialogRef.current?.showModal();
@@ -44,6 +90,7 @@ export default function Home() {
     [],
   );
   function closeProject() {
+    dialogRef.current?.querySelectorAll('video').forEach((video) => video.pause());
     dialogRef.current?.close();
     setSelected(null);
   }
@@ -71,7 +118,7 @@ export default function Home() {
           }
         }}
       >
-        <a href="#" className="wordmark" aria-label="Michael Justice home">
+        <a href="#home" className="wordmark" aria-label="Michael Justice home">
           <span>
             <span className="orange">&lt;</span>Michael Justice<span className="orange">/&gt;</span>
           </span>
@@ -82,7 +129,12 @@ export default function Home() {
           className={menuOpen ? 'nav open' : 'nav'}
         >
           {['Work', 'About', 'Experience'].map((item) => (
-            <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setMenuOpen(false)}>
+            <a
+              key={item}
+              href={`#${item.toLowerCase()}`}
+              aria-current={activePage === item.toLowerCase() ? 'location' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
               {item}
             </a>
           ))}
@@ -90,7 +142,12 @@ export default function Home() {
             Resume <span className="sr-only">(PDF download)</span>
             <Download size={12} />
           </a>
-          <a className="nav-contact" href="#contact" onClick={() => setMenuOpen(false)}>
+          <a
+            className="nav-contact"
+            href="#contact"
+            aria-current={activePage === 'contact' ? 'location' : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
             Let’s talk <ArrowUpRight size={14} />
           </a>
         </nav>
@@ -106,12 +163,16 @@ export default function Home() {
         </button>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <section className="hero" aria-labelledby="hero-title">
+        <section
+          id="home"
+          className={`hero page-panel ${activePage === 'home' ? 'is-active' : ''}`}
+          aria-labelledby="hero-title"
+        >
           {/* <div className="hero-top">
             <span className="eyebrow">
               <span className="status-dot" /> MICHAEL JUSTICE / FULL STACK SOFTWARE ENGINEER
             </span>
-            <span className="edition">CODE, CRAFT & CURIOSITY</span>
+            <span className="edition">Thoughtfully Engineered. Personally Made.</span>
           </div> */}
           <div className="hero-title-wrap">
             <h1 id="hero-title">
@@ -134,10 +195,7 @@ export default function Home() {
                 <span>A maker at heart.</span>
               </p>
             </div>
-            <div className="orbital" aria-hidden="true">
-              <div />
-              <span>+</span>
-            </div>
+            <OrbitalRings />
           </div>
           <div className="hero-bottom">
             <span>
@@ -151,20 +209,23 @@ export default function Home() {
             </a>
           </div>
         </section>
-        <section className="work section" id="work">
+        <section
+          className={`work section page-panel ${activePage === 'work' ? 'is-active' : ''}`}
+          id="work"
+        >
           <div className="section-heading">
             <div>
               <span className="eyebrow section-index">01 / SELECTED WORK</span>
               <h2>
-                Built for real people.
+                {copy.heading}
                 <br />
-                <span className="muted">Measured by real impact.</span>
+                <span className="muted">{copy.subheading}</span>
               </h2>
             </div>
             <p>
-              Four production applications.
+              {copy.introduction[0]}
               <br />
-              From interface to infrastructure.
+              {copy.introduction[1]}
             </p>
           </div>
           <div className="work-toolbar">
@@ -188,12 +249,12 @@ export default function Home() {
                 </button>
               ))}
             </div>
-            <span className="toolbar-note">SELECTED CONTRIBUTIONS AT DEN DEFENDERS ↙</span>
+            <span className="toolbar-note">{copy.note}</span>
           </div>
           <p className="sr-only" role="status">
             {visibleProjects.length} projects shown{filter === 'All work' ? '' : ` in ${filter}`}.
           </p>
-          <div className="project-grid" id="project-results">
+          <div className="project-grid" id="project-results" data-category={filter}>
             {visibleProjects.map((project) => (
               <article className="project-card" key={project.id}>
                 <div className={`project-image ${project.className}`}>
@@ -235,32 +296,30 @@ export default function Home() {
               </article>
             ))}
           </div>
-          {filter === 'Making' && (
-            <div className="maker-note" role="status">
-              <Hammer size={28} />
-              <h3>Beyond the screen.</h3>
-              <p>
-                Making is part of how I approach building things. This collection currently focuses
-                on my professional software work; hands-on projects will have a home here too.
-              </p>
+          {filter === 'Software' && (
+            <div className="work-footnote">
+              <span>
+                <span className="orange">*</span> PROJECT SCREENSHOTS / GRIZZLY GAUGE IMAGE IS
+                ILLUSTRATIVE
+              </span>
+              <span>BUILT TO SOLVE REAL PROBLEMS.</span>
             </div>
           )}
-          <div className="work-footnote">
-            <span>
-              <span className="orange">*</span> DOOR CONFIGURATOR: ACTUAL SCREENSHOTS / OTHER
-              IMAGES: ILLUSTRATIVE
-            </span>
-            <span>BUILT TO SOLVE REAL PROBLEMS.</span>
-          </div>
         </section>
-        <section className="about section" id="about">
+        <section
+          className={`about section page-panel ${activePage === 'about' ? 'is-active' : ''}`}
+          id="about"
+        >
           <div className="about-label">
             <span className="eyebrow section-index">02 / THE PERSON BEHIND THE WORK</span>
-            <div className="about-symbol" aria-hidden="true">
-              <Code2 />
-              <span>×</span>
-              <Hammer />
-            </div>
+            <Image
+              className="about-portrait"
+              src="/images/michael-justice.webp"
+              alt="Michael Justice"
+              width={640}
+              height={640}
+              sizes="(max-width: 640px) 120px, 230px"
+            />
             <span className="small-note">
               ONE MIND.
               <br />
@@ -286,10 +345,17 @@ export default function Home() {
               Defenders, I taught web development and mentored students toward technology careers.
             </p>
             <p>
-              Outside software, I’m a maker. That same curiosity and hands-on approach shape how I
-              solve problems on screen.
+              Outside software, I work with Fusion 360 and Blender, bring designs to life through 3D
+              printing, and combine soldering and electronics engineering in animatronics projects.
+              That same curiosity and hands-on approach shape how I solve problems on screen.
             </p>
             <div className="skill-groups">
+              <div className="maker-skill-group">
+                <span className="eyebrow">
+                  <Hammer size={14} /> ON THE WORKBENCH
+                </span>
+                <p>{makerSkills.join(' · ')}</p>
+              </div>
               <div>
                 <span className="eyebrow">
                   <Code2 size={14} /> FRONTEND & BACKEND
@@ -329,7 +395,10 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section className="experience section" id="experience">
+        <section
+          className={`experience section page-panel ${activePage === 'experience' ? 'is-active' : ''}`}
+          id="experience"
+        >
           <div className="section-heading">
             <div>
               <span className="eyebrow section-index">03 / EXPERIENCE & EDUCATION</span>
@@ -365,7 +434,7 @@ export default function Home() {
           </div>
           <div className="experience-list">
             <article className="experience-row">
-              <div className="experience-date">2022 — Present</div>
+              <div className="experience-date">2022 — 2026</div>
               <div>
                 <h3>Full Stack Software Engineer</h3>
                 <p className="experience-company">Den Defenders · Sacramento, CA</p>
@@ -396,7 +465,11 @@ export default function Home() {
             </article>
           </div>
         </section>
-        <section className="contact section" id="contact" tabIndex={-1}>
+        <section
+          className={`contact section page-panel ${activePage === 'contact' ? 'is-active' : ''}`}
+          id="contact"
+          tabIndex={-1}
+        >
           <span className="eyebrow section-index">04 / WHAT’S NEXT?</span>
           <div className="contact-main">
             <h2>
@@ -440,14 +513,29 @@ export default function Home() {
           </div>
         </section>
       </main>
+      <nav className="page-navigation" aria-label="Page navigation">
+        {portfolioPages.map((page, index) => (
+          <a
+            key={page.id}
+            href={`#${page.id}`}
+            aria-label={`Page ${index + 1}: ${page.label}`}
+            aria-current={activePage === page.id ? 'location' : undefined}
+          >
+            <span className="page-navigation-label" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')} / {page.label}
+            </span>
+            <span className="page-dot" aria-hidden="true" />
+          </a>
+        ))}
+      </nav>
       <footer>
-        <a className="wordmark" href="#">
+        <a className="wordmark" href="#home">
           <span>
             <span className="orange">&lt;</span>Michael Justice<span className="orange">/&gt;</span>
           </span>
         </a>
-        <span>© {new Date().getFullYear()} · CODE, CRAFT & CURIOSITY</span>
-        <a href="#">
+        {/* <span>© {new Date().getFullYear()} · Thoughtfully Engineered. Personally Made.</span> */}
+        <a href="#home">
           BACK TO TOP <ArrowUpRight size={13} />
         </a>
       </footer>
@@ -499,7 +587,7 @@ export default function Home() {
               {selected.name}
             </h2>
             <Image
-              className={selected.screenshots ? 'project-screenshot' : undefined}
+              className={projectGallery ? 'project-screenshot' : undefined}
               width={selected.imageWidth ?? 1000}
               height={selected.imageHeight ?? 600}
               sizes="(max-width: 720px) 90vw, 640px"
@@ -509,18 +597,124 @@ export default function Home() {
             <h3>{selected.title}</h3>
             <p>{selected.description}</p>
             <p>{selected.detail}</p>
+            {selected.buildDetails && (
+              <section className="project-build-details" aria-labelledby="build-details-heading">
+                <h3 id="build-details-heading">How it works.</h3>
+                <div className="build-details-grid">
+                  {selected.buildDetails.map((detail) => (
+                    <article key={detail.title}>
+                      <h4>{detail.title}</h4>
+                      <p>{detail.description}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
             <p className="project-outcome">{selected.outcome}</p>
             <div className="dialog-tags">
               {selected.tags.map((tag) => (
                 <span key={tag}>{tag}</span>
               ))}
             </div>
-            {selected.screenshots && (
-              <section className="screenshot-section" aria-labelledby="screenshots-heading">
-                <h3 id="screenshots-heading">Across screen sizes.</h3>
+            {selected.documents && (
+              <section className="project-documents" aria-labelledby="documents-heading">
+                <h3 id="documents-heading">From inspection to deliverable.</h3>
                 <p>
-                  Desktop, tablet, and mobile views of the configurator. Select an image to view it
-                  at full size in a new tab.
+                  Sample documents generated from a test job. The previews show the first page; open
+                  the PDF to see the complete document.
+                </p>
+                <div className="project-documents-grid">
+                  {selected.documents.map((document) => (
+                    <article className="document-card" key={document.src}>
+                      <a
+                        className="document-preview"
+                        href={document.src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Preview ${document.title} PDF (opens in a new tab)`}
+                      >
+                        <Image
+                          src={document.preview}
+                          width={document.width}
+                          height={document.height}
+                          alt={`First page of the test-job ${document.title.toLowerCase()}`}
+                          loading="lazy"
+                          sizes="(max-width: 640px) 80vw, 300px"
+                        />
+                      </a>
+                      <h4>{document.title}</h4>
+                      <span className="document-meta">
+                        TEST JOB · PDF · {document.pages} {document.pages === 1 ? 'PAGE' : 'PAGES'}{' '}
+                        · {Math.round(document.bytes / 1024)} KB
+                      </span>
+                      <p>{document.description}</p>
+                      <div className="document-actions">
+                        <a
+                          href={document.src}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`View ${document.title} PDF (opens in a new tab)`}
+                        >
+                          View PDF <ArrowUpRight size={15} />
+                        </a>
+                        <a
+                          href={document.src}
+                          download
+                          aria-label={`Download ${document.title} PDF`}
+                        >
+                          Download <Download size={15} />
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+            {selected.videos && (
+              <section className="project-demos" aria-labelledby="demos-heading">
+                <h3 id="demos-heading">See it come to life.</h3>
+                <p>
+                  {selected.videoDescription ??
+                    'Movement, lighting, and assembly tests from the build. These silent clips play on demand.'}
+                </p>
+                <div className="project-demos-grid">
+                  {selected.videos.map((video) => (
+                    <figure key={video.src}>
+                      <video
+                        controls
+                        muted
+                        playsInline
+                        preload="none"
+                        poster={video.poster}
+                        width={video.width}
+                        height={video.height}
+                        aria-label={video.caption}
+                      >
+                        <source src={video.src} type="video/mp4" />
+                        Your browser does not support this video.{' '}
+                        <a href={video.src}>Open the clip</a>.
+                      </video>
+                      <figcaption>{video.caption}</figcaption>
+                      <a
+                        className="demo-full-link"
+                        href={video.src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${video.caption} video (opens in a new tab)`}
+                      >
+                        Open video <ArrowUpRight size={14} />
+                      </a>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
+            {projectGallery && (
+              <section className="screenshot-section" aria-labelledby="screenshots-heading">
+                <h3 id="screenshots-heading">A closer look.</h3>
+                <p>
+                  {selected.galleryDescription ??
+                    'Application screens across desktop, tablet, and mobile. Select an image to view it at full size in a new tab.'}
                 </p>
                 <a
                   className="screenshot-full-link"
@@ -528,10 +722,13 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  View full-size desktop screenshot <ArrowUpRight size={16} />
+                  {selected.category === 'Making'
+                    ? 'View full-size project photo'
+                    : 'View full-size desktop screenshot'}{' '}
+                  <ArrowUpRight size={16} />
                 </a>
                 <div className="screenshot-gallery">
-                  {selected.screenshots.map((screenshot) => (
+                  {projectGallery.map((screenshot) => (
                     <figure
                       key={screenshot.src}
                       className={screenshot.wide ? 'screenshot-wide' : undefined}
@@ -540,7 +737,7 @@ export default function Home() {
                         href={screenshot.src}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`View full-size screenshot: ${screenshot.caption} (opens in a new tab)`}
+                        aria-label={`View full-size image: ${screenshot.caption} (opens in a new tab)`}
                       >
                         <Image
                           src={screenshot.src}
@@ -562,9 +759,10 @@ export default function Home() {
               </section>
             )}
             <p className="sample-note">
-              {selected.screenshots
-                ? 'Professional work at Den Defenders. These are actual screenshots of the security door configurator.'
-                : 'Professional work at Den Defenders. Photography is illustrative, rather than a screenshot of the application.'}
+              {selected.mediaCredit ??
+                (selected.screenshots
+                  ? `Professional work at Den Defenders. These are actual screenshots of ${selected.name}.`
+                  : 'Professional work at Den Defenders. Photography is illustrative, rather than a screenshot of the application.')}
             </p>
             {selected.url && (
               <a

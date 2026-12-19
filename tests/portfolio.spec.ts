@@ -1,40 +1,260 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-for (const width of [320, 1440]) {
-  test(`door configurator screenshots load without cropping at ${width}px`, async ({
-    page,
-    request,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Security Door Configurator', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Security Door Configurator' });
-    const screenshots = dialog.getByRole('img');
-    await expect(screenshots).toHaveCount(6);
-    for (const screenshot of await screenshots.all()) {
-      await screenshot.scrollIntoViewIfNeeded();
-      await expect(screenshot).toHaveJSProperty('complete', true);
-      expect(
-        await screenshot.evaluate((image) => (image as HTMLImageElement).naturalWidth),
-      ).toBeGreaterThan(0);
-      const dimensions = await screenshot.evaluate((image) => {
-        const element = image as HTMLImageElement;
-        return {
-          rendered: element.clientWidth / element.clientHeight,
-          intrinsic: element.naturalWidth / element.naturalHeight,
-        };
-      });
-      expect(Math.abs(dimensions.rendered - dimensions.intrinsic)).toBeLessThan(0.02);
-    }
-    expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
-      true,
+test('rings remain within their viewport and respect motion preferences', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1346, height: 698 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.goto('/');
+  await page.clock.runFor(100);
+  const paths = page.locator('.orbital-ring');
+  await expect(paths).toHaveCount(3);
+  const initial = await paths.first().getAttribute('d');
+  for (const milliseconds of [12000, 18000, 15000]) {
+    await page.clock.fastForward(milliseconds);
+    const insideViewport = await page.locator('.orbital-svg').evaluate((svg) =>
+      Array.from(svg.querySelectorAll<SVGPathElement>('.orbital-ring')).every((path) => {
+        const bounds = path.getBBox();
+        return (
+          bounds.x > -250 &&
+          bounds.y > -250 &&
+          bounds.x + bounds.width < 250 &&
+          bounds.y + bounds.height < 250
+        );
+      }),
     );
-    const fullSize = await request.get('/images/door-configurator/desktop-configurator.webp');
-    expect(fullSize.ok()).toBe(true);
-    expect(fullSize.headers()['content-type']).toContain('image/webp');
-    await page.keyboard.press('Escape');
+    expect(insideViewport).toBe(true);
+  }
+  expect(await paths.first().getAttribute('d')).not.toBe(initial);
+  await page.screenshot({ path: testInfo.outputPath('rotating-rings.png') });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.runFor(100);
+  const still = await paths.first().getAttribute('d');
+  await page.clock.fastForward(12000);
+  expect(await paths.first().getAttribute('d')).toBe(still);
+});
+
+for (const viewport of [
+  { width: 1346, height: 698 },
+  { width: 1440, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 834, height: 1112 },
+  { width: 390, height: 844 },
+  { width: 568, height: 320 },
+  { width: 667, height: 375 },
+  { width: 844, height: 390 },
+  { width: 932, height: 430 },
+]) {
+  test(`hero is the first scroll page at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const hero = await page.locator('#home').boundingBox();
+    const work = await page.locator('#work').boundingBox();
+    expect(hero).not.toBeNull();
+    expect(work).not.toBeNull();
+    expect(work!.y).toBeGreaterThanOrEqual(viewport.height - 1);
+    if (viewport.width > 640)
+      expect(hero!.y + hero!.height).toBeLessThanOrEqual(viewport.height + 1);
+    const mobileLandscape =
+      viewport.width > viewport.height && viewport.height <= 500 && viewport.width <= 1024;
+    if (viewport.width > 640 && !mobileLandscape) {
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const orbit = document.querySelector('.orbital')!.getBoundingClientRect();
+            const anchor = document.querySelector('.ampersand')!.getBoundingClientRect();
+            return Math.hypot(
+              orbit.left + orbit.width / 2 - anchor.left - anchor.width / 2,
+              orbit.top + orbit.height / 2 - anchor.top - anchor.height / 2,
+            );
+          }),
+        )
+        .toBeLessThan(2);
+    } else {
+      expect(
+        await page.locator('.orbital').evaluate((element) => {
+          const bounds = element.getBoundingClientRect();
+          return Math.abs(bounds.left + bounds.width / 2 - window.innerWidth / 2);
+        }),
+      ).toBeLessThan(2);
+    }
+    if (mobileLandscape) {
+      const orbit = await page.locator('.orbital').boundingBox();
+      expect(orbit!.width).toBeLessThanOrEqual(200);
+      expect(orbit!.y).toBeGreaterThanOrEqual(52);
+      const bottom = await page.locator('.hero-bottom').boundingBox();
+      expect(bottom!.y + bottom!.height).toBeLessThanOrEqual(viewport.height);
+      const menu = page.getByRole('button', { name: 'Open menu' });
+      await expect(menu).toBeVisible();
+      await menu.click();
+      await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+      const expandedHero = await page.locator('#home').boundingBox();
+      expect(expandedHero!.height).toBe(hero!.height);
+      await page.getByRole('button', { name: 'Close menu' }).click();
+    }
+    expect(
+      await page
+        .locator('.orbital-skills textPath')
+        .evaluateAll((labels) => labels.every((label) => label.textContent?.includes(' • '))),
+    ).toBe(true);
+    await expect(page.getByRole('link', { name: 'SCROLL TO EXPLORE' })).toBeInViewport();
+    await page.screenshot({ path: testInfo.outputPath('first-page.png') });
   });
+}
+
+test('page navigation transitions, direct links, and return home work', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Page 1: Home' })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await page.getByRole('link', { name: 'SCROLL TO EXPLORE' }).click();
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'Work', exact: true }),
+  ).toHaveAttribute('aria-current', 'location');
+  await expect
+    .poll(() =>
+      page
+        .locator('#work')
+        .evaluate((element) =>
+          Math.abs(
+            element.getBoundingClientRect().top -
+              document.querySelector('header')!.getBoundingClientRect().bottom,
+          ),
+        ),
+    )
+    .toBeLessThan(3);
+  await page.getByRole('link', { name: 'Page 3: About' }).click();
+  await expect(page.getByRole('link', { name: 'Page 3: About' })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await expect(page).toHaveURL(/#about$/);
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Page 3: About' })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await page.getByRole('link', { name: 'Michael Justice home' }).click();
+  await expect(page.getByRole('link', { name: 'Page 1: Home' })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(3);
+});
+
+test('wheel scrolling moves between pages', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.mouse.wheel(0, 850);
+  await expect(page.getByRole('link', { name: 'Page 2: Work' })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await page.getByRole('link', { name: 'Page 5: Contact' }).click();
+  await expect(page.getByRole('button', { name: 'Copy email address' })).toBeInViewport();
+});
+
+for (const project of [
+  {
+    name: 'Luna / Moon lithophane lamp',
+    category: 'Making',
+    count: 22,
+    cover: '/images/luna-moon-litho-lamp/completed-moon-lamp.webp',
+  },
+  {
+    name: 'Mocha / Lithophane lamp & plant holder',
+    category: 'Making',
+    count: 2,
+    cover: '/images/mocha-litho-lamp/completed-memorial-lamp.webp',
+  },
+  {
+    name: 'Kolohe / Lithophane lamp',
+    category: 'Making',
+    count: 5,
+    cover: '/images/kolohe-litho-lamp/assembled-lamp.webp',
+  },
+  {
+    name: 'Barad-dûr / Eye of Sauron totem',
+    category: 'Making',
+    count: 21,
+    cover: '/images/barad-dur-totem/finished-totem.webp',
+  },
+  {
+    name: 'Bear Hands Pro',
+    category: 'Software',
+    count: 12,
+    cover: '/images/bear-hands-pro/desktop-reports-dashboard.webp',
+  },
+  {
+    name: 'Security Door Configurator',
+    category: 'Software',
+    count: 6,
+    cover: '/images/door-configurator/desktop-configurator.webp',
+  },
+  {
+    name: 'Video Interview Platform',
+    category: 'Software',
+    count: 12,
+    cover: '/images/video-interview/desktop-video-review.webp',
+  },
+]) {
+  for (const width of [320, 1440]) {
+    test(`${project.name} screenshots load without cropping at ${width}px`, async ({
+      page,
+      request,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await page.getByRole('button', { name: project.category, exact: true }).click();
+      await page.getByRole('button', { name: project.name, exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: project.name });
+      if (project.name === 'Mocha / Lithophane lamp & plant holder') {
+        await expect(dialog.locator('.eyebrow')).toContainText('First lithophane lamp');
+        await expect(dialog.locator('.eyebrow')).not.toContainText('commission');
+      }
+      if (project.name === 'Kolohe / Lithophane lamp') {
+        await expect(dialog.locator('.eyebrow')).toContainText('First commission');
+        await expect(dialog.locator('.sample-note')).toContainText(
+          'first commissioned maker project',
+        );
+      }
+      const screenshots = dialog.locator('img.project-screenshot, .screenshot-gallery img');
+      await expect(screenshots).toHaveCount(project.count);
+      for (const screenshot of await screenshots.all()) {
+        await screenshot.scrollIntoViewIfNeeded();
+        await expect(screenshot).toHaveJSProperty('complete', true);
+        expect(
+          await screenshot.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+        ).toBeGreaterThan(0);
+        const dimensions = await screenshot.evaluate((image) => {
+          const element = image as HTMLImageElement;
+          return {
+            rendered: element.clientWidth / element.clientHeight,
+            intrinsic: element.naturalWidth / element.naturalHeight,
+          };
+        });
+        expect(Math.abs(dimensions.rendered - dimensions.intrinsic)).toBeLessThan(0.02);
+      }
+      expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+        true,
+      );
+      const fullSize = await request.get(project.cover);
+      expect(fullSize.ok()).toBe(true);
+      expect(fullSize.headers()['content-type']).toContain('image/webp');
+      await page.keyboard.press('Escape');
+    });
+  }
 }
 
 for (const width of [320, 390, 768, 1024, 1440]) {
@@ -99,13 +319,185 @@ test('mobile menu, filtering, and resume download work', async ({ page, request 
   await page.getByRole('navigation').getByRole('link', { name: 'About', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('button', { name: 'Making', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Beyond the screen.' })).toBeVisible();
-  await expect(page.locator('.project-card')).toHaveCount(0);
-  await page.getByRole('button', { name: 'All work', exact: true }).click();
   await expect(page.locator('.project-card')).toHaveCount(4);
+  await page.getByRole('button', { name: 'All work', exact: true }).click();
+  await expect(page.locator('.project-card')).toHaveCount(8);
   const resume = await request.get('/resume/michael-justice-resume.pdf');
   expect(resume.ok()).toBe(true);
   expect(resume.headers()['content-type']).toContain('application/pdf');
+});
+
+for (const width of [320, 1440]) {
+  test(`Bear Hands Pro test-job PDFs can be previewed and downloaded at ${width}px`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Bear Hands Pro', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Bear Hands Pro' });
+    await expect(
+      dialog.getByRole('heading', { name: 'From inspection to deliverable.' }),
+    ).toBeVisible();
+    for (const document of [
+      { title: 'Inspection report', file: 'test-job-inspection-report.pdf', pages: '6 PAGES' },
+      { title: 'Repair proposal', file: 'test-job-repair-proposal.pdf', pages: '1 PAGE' },
+    ]) {
+      const card = dialog
+        .locator('.document-card')
+        .filter({ has: page.getByRole('heading', { name: document.title, exact: true }) });
+      await card.scrollIntoViewIfNeeded();
+      await expect(card.locator('.document-meta')).toContainText(document.pages);
+      await expect(card.getByRole('img')).toHaveJSProperty('complete', true);
+      expect(
+        await card.getByRole('img').evaluate((image) => (image as HTMLImageElement).naturalWidth),
+      ).toBeGreaterThan(0);
+      await expect(
+        card.getByRole('link', {
+          name: `View ${document.title} PDF (opens in a new tab)`,
+          exact: true,
+        }),
+      ).toHaveAttribute('target', '_blank');
+      const response = await request.get(`/documents/bear-hands-pro/${document.file}`);
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toContain('application/pdf');
+      expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+      const download = page.waitForEvent('download');
+      await card.getByRole('link', { name: `Download ${document.title} PDF` }).click();
+      expect((await download).suggestedFilename()).toBe(document.file);
+    }
+    expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
+    const scan = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(scan.violations).toEqual([]);
+  });
+}
+
+for (const width of [320, 1440]) {
+  test(`Luna lighting videos play silently and pause on close at ${width}px`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Making', exact: true }).click();
+    await page.getByRole('button', { name: 'Luna / Moon lithophane lamp', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Luna / Moon lithophane lamp' });
+    await expect(dialog).toContainText('unexpected loss of her beloved cat, Luna');
+    await expect(dialog.locator('.project-build-details')).toContainText('ESP32-C3');
+    await expect(dialog.locator('.project-build-details')).toContainText('capacitive touch');
+    const videos = dialog.locator('video');
+    await expect(videos).toHaveCount(8);
+    for (const video of await videos.all()) {
+      await expect(video).toHaveAttribute('preload', 'none');
+      expect(await video.evaluate((element) => (element as HTMLVideoElement).muted)).toBe(true);
+      expect(await video.evaluate((element) => (element as HTMLVideoElement).autoplay)).toBe(false);
+      const response = await request.get((await video.locator('source').getAttribute('src'))!, {
+        headers: { Range: 'bytes=0-1023' },
+      });
+      expect(response.ok()).toBe(true);
+      expect((await request.get((await video.getAttribute('poster'))!)).ok()).toBe(true);
+    }
+    const first = videos.first();
+    await first.scrollIntoViewIfNeeded();
+    const handle = await first.elementHandle();
+    await first.evaluate((element) => (element as HTMLVideoElement).play());
+    await expect
+      .poll(() => first.evaluate((element) => (element as HTMLVideoElement).currentTime))
+      .toBeGreaterThan(0);
+    const scan = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(scan.violations).toEqual([]);
+    await dialog.getByRole('button', { name: 'Close project' }).click();
+    expect(await handle!.evaluate((element) => (element as HTMLVideoElement).paused)).toBe(true);
+  });
+  test(`maker project videos play on demand and pause on close at ${width}px`, async ({
+    page,
+    request,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Making', exact: true }).click();
+    await expect(page.locator('.project-card')).toHaveCount(4);
+    await page
+      .getByRole('button', { name: 'Barad-dûr / Eye of Sauron totem', exact: true })
+      .click();
+    const dialog = page.getByRole('dialog', { name: 'Barad-dûr / Eye of Sauron totem' });
+    for (const detail of [
+      'ESP8266',
+      'power bank',
+      'ESP32-C3',
+      '18650',
+      'ESP-NOW',
+      'LED_MODE',
+      'SERVO_MODE',
+    ]) {
+      await expect(dialog.locator('.project-build-details')).toContainText(detail);
+    }
+    await expect(dialog.locator('.sample-note')).toContainText('Personal project.');
+    await expect(dialog.locator('.sample-note')).not.toContainText('Den Defenders');
+    const videos = dialog.locator('video');
+    await expect(videos).toHaveCount(6);
+    for (const video of await videos.all()) {
+      await expect(video).toHaveAttribute('preload', 'none');
+      expect(await video.evaluate((element) => (element as HTMLVideoElement).autoplay)).toBe(false);
+      const source = await video.locator('source').getAttribute('src');
+      const response = await request.get(source!, { headers: { Range: 'bytes=0-1023' } });
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toContain('video/mp4');
+      const poster = await request.get((await video.getAttribute('poster'))!);
+      expect(poster.ok()).toBe(true);
+    }
+    await videos.first().scrollIntoViewIfNeeded();
+    const playingVideo = await videos.first().elementHandle();
+    await videos.first().evaluate((element) => (element as HTMLVideoElement).play());
+    await expect
+      .poll(() => videos.first().evaluate((element) => (element as HTMLVideoElement).currentTime))
+      .toBeGreaterThan(0);
+    await page.screenshot({ path: testInfo.outputPath('maker-demo.png') });
+    const scan = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(scan.violations).toEqual([]);
+    await dialog.getByRole('button', { name: 'Close project' }).click();
+    expect(await playingVideo!.evaluate((element) => (element as HTMLVideoElement).paused)).toBe(
+      true,
+    );
+    await expect(dialog).not.toBeVisible();
+    await page.getByRole('button', { name: 'All work', exact: true }).click();
+    await expect(page.locator('.project-card')).toHaveCount(8);
+  });
+}
+
+test('software is the default and work copy follows the selected category', async ({ page }) => {
+  await page.goto('/#work');
+  const software = page.getByRole('button', { name: 'Software', exact: true });
+  const heading = page.getByRole('heading', {
+    name: 'Built for real people. Measured by real impact.',
+  });
+  await expect(software).toHaveAttribute('aria-pressed', 'true');
+  await expect(heading).toBeVisible();
+  await expect(page.locator('.work-footnote')).toBeVisible();
+  await expect(page.locator('#work .section-heading > p')).toContainText(
+    'Four production applications.',
+  );
+  for (const category of ['All work', 'Making']) {
+    await page.getByRole('button', { name: category, exact: true }).click();
+    await expect(heading).toHaveCount(0);
+    await expect(page.locator('.work-footnote')).toHaveCount(0);
+    await expect(page.locator('#work .section-heading > p')).not.toContainText(
+      'Four production applications.',
+    );
+    await expect(page.locator('#work')).not.toContainText('BUILT TO SOLVE REAL PROBLEMS.');
+  }
+  await software.click();
+  await expect(heading).toBeVisible();
+  await expect(page.locator('.work-footnote')).toBeVisible();
+  await expect(page.locator('.project-card')).toHaveCount(4);
 });
 
 test('email copying reports both success and failure', async ({ page }) => {

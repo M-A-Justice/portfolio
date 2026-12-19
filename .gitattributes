@@ -3,3 +3,7 @@
 *.jpg binary
 *.webp binary
 *.pdf binary
+*.jpeg binary
+*.jfif binary
+*.gif binary
+*.mp4 binary
