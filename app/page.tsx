@@ -313,10 +313,10 @@ export default function Home() {
             <span className="eyebrow section-index">02 / THE PERSON BEHIND THE WORK</span>
             <Image
               className="about-portrait"
-              src="/images/michael-justice.webp"
+              src="/images/michael-justice-portrait.webp"
               alt="Michael Justice"
-              width={640}
-              height={640}
+              width={800}
+              height={1087}
               sizes="(max-width: 640px) 120px, 230px"
             />
             <span className="small-note">
@@ -478,7 +478,6 @@ export default function Home() {
               Have a good idea?
               <br />
               Let’s <span className="serif">make it real.</span>
-              <span className="orange">↗</span>
             </h2>
             <a
               className="contact-circle"

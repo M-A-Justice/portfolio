@@ -268,10 +268,11 @@ export const projects: Project[] = [
     image: '/images/grizzly-gauge/desktop-dashboard-orange.webp',
     className: 'grizzly-gauge',
     description:
-      'An internal security door inspection tool forked from Bear Hands Pro and redesigned around projects.',
+      'An internal security door inspection tool adapted from Bear Hands Pro into a project-based workflow, designed to reduce costly mistakes from pen-and-paper inspections.',
     detail:
       'I adapted the Bear Hands Pro foundation for security door inspections, introducing a cart/project page between the dashboard and inspection forms. The workflow groups inspections by project, supported by React and Redux interfaces, Node.js and Express REST APIs, and MongoDB. The tool was designed to save the company tens of thousands of dollars a year in pen-and-paper mistakes that caused product losses.',
-    outcome: 'Adapted an existing inspection platform into a project-based internal workflow.',
+    outcome:
+      'A project-based internal inspection workflow designed to reduce errors and material waste from paper inspections.',
     url: null,
     imageAlt: 'Grizzly Gauge Desktop: Inspection dashboard',
     imageWidth: 1983,

@@ -602,17 +602,21 @@ footer > a:last-child {
   font-size: 12px;
 }
 .about-portrait {
+  border-radius: 50%;
   display: block;
   width: 230px;
   height: 230px;
   max-width: 100%;
   object-fit: cover;
   border: 1px solid var(--line);
-  margin-top: 63px;
+  margin-top: 44px;
 }
 .small-note {
   display: block;
-  margin-top: 25px;
+  width: 230px;
+  max-width: 100%;
+  text-align: center;
+  margin-top: 44px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.7;

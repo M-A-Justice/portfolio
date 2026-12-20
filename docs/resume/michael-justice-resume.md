@@ -28,8 +28,8 @@ Led full-stack development of four production web applications supporting custom
 
 #### Grizzly Gauge
 
-- Architected end-to-end development utilizing React and Redux for state-driven, dynamic user interfaces alongside scalable Node.js/Express backend environments.
-- Designed responsive client architecture using React components and Styled Components to deliver interactive data dashboards optimized for web use.
+- Adapted a legacy foundation for a project-based workflow with the purpose of saving tens of thousands of dollars in waste cost due to pen and paper inspection mistakes.
+- Designed the system architecture for adapting a legacy inspection platform into a project-based workflow, using React and Redux for state-driven interfaces.
 - Built REST APIs with Node.js and Express.js, parsing client-side requests into secure database transactions handled inside a MongoDB cluster.
 
 #### Bear Hands Pro · bearhandspro.com
