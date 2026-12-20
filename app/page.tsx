@@ -52,7 +52,7 @@ const portfolioPages = [
 ];
 export default function Home() {
   const [activePage, setActivePage] = useState('home');
-  const [filter, setFilter] = useState<Category>('Software');
+  const [filter, setFilter] = useState<Category>('All work');
   const copy = workCopy[filter];
   const [menuOpen, setMenuOpen] = useState(false);
   const [selected, setSelected] = useState<Project | null>(null);

@@ -531,12 +531,22 @@ for (const width of [320, 1440]) {
   });
 }
 
-test('software is the default and work copy follows the selected category', async ({ page }) => {
+test('all work is the default and work copy follows the selected category', async ({ page }) => {
   await page.goto('/#work');
+  await expect(page.getByRole('button', { name: 'All work', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('.project-card')).toHaveCount(9);
+  await expect(
+    page.getByRole('heading', { name: 'Thoughtfully Engineered. Personally Made.' }),
+  ).toBeVisible();
+  await expect(page.locator('.work-footnote')).toHaveCount(0);
   const software = page.getByRole('button', { name: 'Software', exact: true });
   const heading = page.getByRole('heading', {
     name: 'Built for real people. Measured by real impact.',
   });
+  await software.click();
   await expect(software).toHaveAttribute('aria-pressed', 'true');
   await expect(heading).toBeVisible();
   await expect(page.locator('.work-footnote')).toBeVisible();
