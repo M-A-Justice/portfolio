@@ -167,6 +167,12 @@ test('wheel scrolling moves between pages', async ({ page }) => {
 
 for (const project of [
   {
+    name: 'Rosie / Lithophane lamp',
+    category: 'Making',
+    count: 7,
+    cover: '/images/rosie-litho-lamp/completed-memorial-lamp.webp',
+  },
+  {
     name: 'Grizzly Gauge',
     category: 'Software',
     count: 16,
@@ -325,9 +331,9 @@ test('mobile menu, filtering, and resume download work', async ({ page, request 
   await page.getByRole('navigation').getByRole('link', { name: 'About', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('button', { name: 'Making', exact: true }).click();
-  await expect(page.locator('.project-card')).toHaveCount(4);
+  await expect(page.locator('.project-card')).toHaveCount(5);
   await page.getByRole('button', { name: 'All work', exact: true }).click();
-  await expect(page.locator('.project-card')).toHaveCount(8);
+  await expect(page.locator('.project-card')).toHaveCount(9);
   const resume = await request.get('/resume/michael-justice-resume.pdf');
   expect(resume.ok()).toBe(true);
   expect(resume.headers()['content-type']).toContain('application/pdf');
@@ -400,6 +406,35 @@ for (const documentProject of [
   }
 }
 for (const width of [320, 1440]) {
+  test(`Rosie modeling video plays silently and pauses on close at ${width}px`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Making', exact: true }).click();
+    await page.getByRole('button', { name: 'Rosie / Lithophane lamp', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Rosie / Lithophane lamp' });
+    await expect(dialog).toContainText('senior dog Rosie');
+    const video = dialog.locator('video');
+    await expect(video).toHaveCount(1);
+    await expect(video).toHaveAttribute('preload', 'none');
+    expect(await video.evaluate((element) => (element as HTMLVideoElement).muted)).toBe(true);
+    expect(await video.evaluate((element) => (element as HTMLVideoElement).autoplay)).toBe(false);
+    expect((await request.get((await video.getAttribute('poster'))!)).ok()).toBe(true);
+    await video.scrollIntoViewIfNeeded();
+    const handle = await video.elementHandle();
+    await video.evaluate((element) => (element as HTMLVideoElement).play());
+    await expect
+      .poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime))
+      .toBeGreaterThan(0);
+    const scan = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(scan.violations).toEqual([]);
+    await dialog.getByRole('button', { name: 'Close project' }).click();
+    expect(await handle!.evaluate((element) => (element as HTMLVideoElement).paused)).toBe(true);
+  });
   test(`Luna lighting videos play silently and pause on close at ${width}px`, async ({
     page,
     request,
@@ -445,7 +480,7 @@ for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await page.getByRole('button', { name: 'Making', exact: true }).click();
-    await expect(page.locator('.project-card')).toHaveCount(4);
+    await expect(page.locator('.project-card')).toHaveCount(5);
     await page
       .getByRole('button', { name: 'Barad-dûr / Eye of Sauron totem', exact: true })
       .click();
@@ -492,7 +527,7 @@ for (const width of [320, 1440]) {
     );
     await expect(dialog).not.toBeVisible();
     await page.getByRole('button', { name: 'All work', exact: true }).click();
-    await expect(page.locator('.project-card')).toHaveCount(8);
+    await expect(page.locator('.project-card')).toHaveCount(9);
   });
 }
 

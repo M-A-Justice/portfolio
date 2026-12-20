@@ -1161,4 +1161,90 @@ export const projects: Project[] = [
       'A personal memorial lamp combining a moon lithophane, programmed lighting, and capacitive touch control.',
     url: null,
   },
+  {
+    id: '09',
+    name: 'Rosie / Lithophane lamp',
+    title: 'A light in memory of Rosie.',
+    category: 'Making',
+    context: 'Memorial gift',
+    tags: ['Lithophane', '3D modeling', '3D printing', 'Lighting'],
+    image: '/images/rosie-litho-lamp/completed-memorial-lamp.webp',
+    imageAlt:
+      'Completed memorial lamp illuminated to reveal Rosie’s portrait within the patterned shade',
+    imageWidth: 721,
+    imageHeight: 1600,
+    className: 'lithophane-lamp',
+    description:
+      'My most recent lithophane lamp, created for a friend after her senior dog Rosie crossed the rainbow bridge. An illuminated portrait and personalized Rosie detail make it a gift in her memory.',
+    detail:
+      'I developed the lamp’s sculptural shade around Rosie’s portrait, adjusting the lithophane to fit the lamp’s shape. The build included an early design render, an unsuccessful first print and lighting test, and further model revisions before the finished lamp. The gallery documents the portrait opening, inner-surface review, refined model, and completed lighting tests.',
+    gallery: [
+      {
+        src: '/images/rosie-litho-lamp/early-design-render.webp',
+        width: 1200,
+        height: 1600,
+        caption: 'Design / Early lamp render',
+        alt: 'Early digital render of the sculptural lamp shade and base',
+        wide: false,
+      },
+      {
+        src: '/images/rosie-litho-lamp/first-print-lighting-test.webp',
+        width: 1200,
+        height: 1600,
+        caption: 'Iteration / First print lighting test',
+        alt: 'Lighting test of the unsuccessful first print, before the design was revised',
+        wide: false,
+      },
+      {
+        src: '/images/rosie-litho-lamp/portrait-panel-fit.webp',
+        width: 1200,
+        height: 1600,
+        caption: 'Modeling / Preparing the portrait opening',
+        alt: 'Digital lamp model showing the portrait panel before material was removed for its opening',
+        wide: false,
+      },
+      {
+        src: '/images/rosie-litho-lamp/inner-surface-review.webp',
+        width: 1200,
+        height: 1600,
+        caption: 'Modeling / Inner surface review',
+        alt: 'Inner non-manifold surface highlighted in the lamp model during development',
+        wide: false,
+      },
+      {
+        src: '/images/rosie-litho-lamp/refined-lamp-model.webp',
+        width: 965,
+        height: 1600,
+        caption: 'Design / Refined lamp model',
+        alt: 'Mostly completed digital lamp model with Rosie’s portrait integrated into the patterned shade',
+        wide: false,
+      },
+      {
+        src: '/images/rosie-litho-lamp/completed-lamp-rosie-detail.webp',
+        width: 721,
+        height: 1600,
+        caption: 'Finished build / Rosie detail',
+        alt: 'Illuminated lamp viewed from above, showing Rosie’s name on the top',
+        wide: false,
+      },
+    ],
+    galleryDescription:
+      'From the early design and first-print lighting test through portrait fitting, model revisions, and the finished memorial lamp. Select an image to view it at full size in a new tab.',
+    mediaCredit:
+      'Personal memorial gift for a friend in memory of her senior dog Rosie. Original design images, build photos, and modeling demonstration.',
+    videos: [
+      {
+        src: '/videos/rosie-litho-lamp/lithophane-shape-adjustment.mp4',
+        poster: '/images/rosie-litho-lamp/lithophane-shape-adjustment-poster.webp',
+        caption: 'Modeling / Adjusting the lithophane to match the lamp’s shape',
+        width: 960,
+        height: 1280,
+      },
+    ],
+    videoDescription:
+      'A look at fitting the lithophane to the lamp’s shape during development. This silent clip plays on demand.',
+    outcome:
+      'A finished personalized lamp honoring Rosie, from digital design and print iterations to an illuminated memorial.',
+    url: null,
+  },
 ];
