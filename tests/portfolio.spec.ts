@@ -1,6 +1,26 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('astrolabe hydrates without server/client attribute mismatches', async ({ page, request }) => {
+  const hydrationErrors: string[] = [];
+  page.on('console', (message) => {
+    if (
+      message.type() === 'error' &&
+      /hydrat|server rendered|server-rendered/i.test(message.text())
+    ) {
+      hydrationErrors.push(message.text());
+    }
+  });
+  const html = await (await request.get('/')).text();
+  const lengths = [...html.matchAll(/textLength="([^"]+)"/g)].map((match) => match[1]);
+  expect(lengths).toHaveLength(3);
+  for (const length of lengths) expect(length).toMatch(/^\d+\.\d{2}$/);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Making', exact: true }).click();
+  await expect(page.locator('.project-card')).toHaveCount(5);
+  expect(hydrationErrors).toEqual([]);
+});
+
 test('rings remain within their viewport and respect motion preferences', async ({
   page,
 }, testInfo) => {
@@ -152,6 +172,43 @@ test('page navigation transitions, direct links, and return home work', async ({
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(3);
 });
 
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+]) {
+  test(`mobile scrolling retains a partial section at ${viewport.width}x${viewport.height}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport,
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: 'no-preference',
+    });
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveCSS('scroll-snap-type', 'none');
+    const target = await page
+      .locator('#work')
+      .evaluate(
+        (element) => element.getBoundingClientRect().top + window.scrollY - window.innerHeight / 3,
+      );
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), target);
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(Math.round(target), 0);
+    await page.locator('#work').evaluate((element) => {
+      window.scrollTo({
+        top: element.getBoundingClientRect().top + window.scrollY + 100,
+        behavior: 'instant',
+      });
+    });
+    await expect(page.locator('#work')).toHaveClass(/is-active/);
+    await expect(page.locator('#work > .section-heading')).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('#work > .section-heading')).toHaveCSS('transform', 'none');
+    await expect(page.locator('#work > .section-heading')).toHaveCSS('opacity', '1');
+    await context.close();
+  });
+}
 test('wheel scrolling moves between pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });

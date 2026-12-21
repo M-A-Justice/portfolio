@@ -1727,9 +1727,6 @@ footer {
   }
 }
 @media (max-width: 640px) {
-  html {
-    scroll-snap-type: y proximity;
-  }
   .hero.page-panel .hero-title-wrap {
     display: flex;
     flex-direction: column;
@@ -1751,9 +1748,6 @@ footer {
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
   :root {
     --header-height: 52px;
-  }
-  html {
-    scroll-snap-type: y proximity;
   }
   .header {
     height: var(--header-height);
@@ -1852,5 +1846,15 @@ footer {
   *:after {
     transition: none !important;
     animation: none !important;
+  }
+}
+@media (max-width: 640px),
+  (hover: none) and (pointer: coarse),
+  (orientation: landscape) and (max-height: 500px) and (max-width: 1024px) {
+  html {
+    scroll-snap-type: none;
+  }
+  .page-panel.is-active:not(.hero) > :not(.sr-only) {
+    animation: none;
   }
 }

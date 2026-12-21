@@ -82,7 +82,8 @@ function projectRing(seconds: number, ring: (typeof rings)[number]) {
   const path = points
     .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(2)},${point.y.toFixed(2)}`)
     .join(' ');
-  return { path: `${path} Z`, length };
+  // Serialize consistently across server and browser math implementations.
+  return { path: `${path} Z`, textLength: (length * 0.98).toFixed(2) };
 }
 
 export default function OrbitalRings() {
@@ -102,7 +103,7 @@ export default function OrbitalRings() {
       rings.forEach((ring, index) => {
         const geometry = projectRing(seconds, ring);
         paths[index]?.setAttribute('d', geometry.path);
-        textPaths[index]?.setAttribute('textLength', String(geometry.length * 0.98));
+        textPaths[index]?.setAttribute('textLength', geometry.textLength);
       });
     };
     const animate = (time: number) => {
@@ -172,7 +173,7 @@ export default function OrbitalRings() {
               <textPath
                 href={`#${orbitId}-ring-${ringIndex}`}
                 startOffset="1%"
-                textLength={projectRing(0, ring).length * 0.98}
+                textLength={projectRing(0, ring).textLength}
                 lengthAdjust="spacingAndGlyphs"
               >
                 {Array.from({ length: ring.repetitions }, () => ring.skills.join(' • ')).join(
