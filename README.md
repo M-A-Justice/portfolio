@@ -17,6 +17,14 @@ Open http://localhost:3000. Use `npm run build` for a production build and `npm 
 
 This Next.js portfolio is developed on `nextjs-portfolio`, based on the existing repository history. The older React/Webpack portfolio remains on `master`, and `responsive-update` is preserved. This branch replaces the previous app, server, and generated Webpack bundle with the Next.js App Router project; no history has been rewritten.
 
+## Web analytics
+
+Vercel Web Analytics is included in the root layout through `@vercel/analytics/next`.
+Enable Web Analytics for this project in the Vercel dashboard, then deploy this change.
+After visiting the deployed site, check the Analytics dashboard for page views and visitors.
+Development visits are not tracked. This integration tracks page views; custom interaction
+events have not been configured.
+
 ## Code quality
 
 - `npm run lint` checks Next.js Core Web Vitals, React Hooks, accessibility, TypeScript, unused variables, and basic code quality. Warnings fail the check.
