@@ -1,5 +1,9 @@
 import { defineConfig } from 'vitest/config';
 
+// Deployment builds inherit production mode; component tests require React's test/dev APIs.
+// This only changes the Vitest process, not the subsequent Next.js build.
+process.env.NODE_ENV = 'test';
+
 export default defineConfig({
   test: {
     environment: 'jsdom',
