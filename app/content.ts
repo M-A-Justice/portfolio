@@ -126,7 +126,19 @@ export const projects: Project[] = [
     description:
       'An interactive configurator that lets customers design custom security doors and connects prospective buyers with the sales team.',
     detail:
-      'Architected and developed the product experience and deployed a complete AWS CI/CD pipeline using GitHub, CodePipeline, Docker, ECR, ECS, Application Load Balancers, and S3.',
+      'I architected and developed the configurator, connecting custom door design to the sales team through lead-generation functionality. I also designed and deployed its AWS CI/CD pipeline, using GitHub and CodePipeline to deliver Docker containers through ECR and ECS, with Application Load Balancers and S3 supporting the application.',
+    buildDetails: [
+      {
+        title: 'Product ownership',
+        description:
+          'Built the customer-facing configuration experience and the lead-generation flow that connects a selected door design with the sales team.',
+      },
+      {
+        title: 'Application delivery',
+        description:
+          'Implemented the deployment pipeline as well as the product, taking the application from source control through container builds to AWS delivery.',
+      },
+    ],
     outcome: 'Connected custom product design with lead generation and automated deployment.',
     url: 'https://dendefenders.com/design-your-door/',
   },
@@ -255,7 +267,19 @@ export const projects: Project[] = [
     description:
       'Production engineering for a chimney inspection and reporting platform, focused on faster data access, application reliability, and resolving distributed application failures.',
     detail:
-      'Rewrote nested MongoDB query logic and indexing strategies to reduce backend data retrieval times by 95%. Configured full-stack monitoring and alerting through Sentry, reaching 98% crash-free production sessions, and guided technical direction as the primary engineering resource.',
+      'As the primary engineering resource, I diagnosed production bottlenecks and distributed application failures. I rewrote nested MongoDB query logic and indexing strategies, reducing backend data retrieval time by 95%. I also configured full-stack Sentry monitoring and alerting, with the application reaching 98% crash-free production sessions.',
+    buildDetails: [
+      {
+        title: 'Database performance',
+        description:
+          'Reworked nested queries and index strategies around the data the application needed, reducing backend retrieval time by 95%.',
+      },
+      {
+        title: 'Production reliability',
+        description:
+          'Connected frontend and backend monitoring through Sentry and configured alerting to help diagnose failures, with the application reaching 98% crash-free production sessions.',
+      },
+    ],
     outcome: '95% reduction in backend data retrieval time. 98% crash-free production sessions.',
     url: 'https://bearhandspro.com',
   },
@@ -271,7 +295,19 @@ export const projects: Project[] = [
     description:
       'An internal security door inspection tool adapted from Bear Hands Pro into a project-based workflow, designed to reduce costly mistakes from pen-and-paper inspections.',
     detail:
-      'I adapted the Bear Hands Pro foundation for security door inspections, introducing a cart/project page between the dashboard and inspection forms. The workflow groups inspections by project, supported by React and Redux interfaces, Node.js and Express REST APIs, and MongoDB. The tool was designed to save the company tens of thousands of dollars a year in pen-and-paper mistakes that caused product losses.',
+      'I designed the adaptation of Bear Hands Pro for security door inspections, introducing a cart/project page between the dashboard and inspection forms. I built React and Redux interfaces and Node.js and Express REST APIs backed by MongoDB. Grouping inspections by project gave the team a structured alternative to paper records, with reducing inspection mistakes and product losses as the business goal.',
+    buildDetails: [
+      {
+        title: 'Adapting an existing platform',
+        description:
+          'Reused the inspection foundation while introducing a project layer to organize related inspections between the dashboard and individual forms.',
+      },
+      {
+        title: 'A workflow across the stack',
+        description:
+          'Connected state-driven React and Redux interfaces to Express REST APIs and MongoDB records to support project-based inspections and help reduce paper inspection errors.',
+      },
+    ],
     outcome:
       'A project-based internal inspection workflow designed to reduce errors and material waste from paper inspections.',
     url: null,

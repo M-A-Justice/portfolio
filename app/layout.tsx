@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { Analytics } from '@vercel/analytics/next';
+import { site } from './site';
 import './globals.css';
 
 const sans = localFont({
@@ -30,18 +31,23 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Michael Justice | Full Stack Software Engineer & Maker',
-  description:
-    'Michael Justice is a full stack software engineer and maker with 6+ years of experience building cloud-native web applications with React, Next.js, Node.js, and AWS.',
+  metadataBase: new URL(site.url),
+  title: site.title,
+  description: site.description,
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'Michael Justice | Software Engineer & Maker',
     description: 'Full stack engineering, cloud-native applications, and a maker’s mindset.',
     type: 'website',
     locale: 'en_US',
+    url: '/',
+    siteName: 'Michael Justice',
+    images: [{ url: site.socialImage, width: 1200, height: 630, alt: site.socialImageAlt }],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Michael Justice | Software Engineer & Maker',
+    images: [{ url: site.socialImage, alt: site.socialImageAlt }],
     description: 'Full stack engineering, cloud-native applications, and a maker’s mindset.',
   },
 };

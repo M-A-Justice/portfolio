@@ -25,6 +25,26 @@ After visiting the deployed site, check the Analytics dashboard for page views a
 Development visits are not tracked. This integration tracks page views; custom interaction
 events have not been configured.
 
+The project uses Vercel's Hobby plan. Custom click events are deferred because Vercel
+currently offers them on Pro/Enterprise. Project opens, resume clicks, and contact clicks
+are not recorded as custom events.
+
+## Production search and sharing
+
+The canonical origin is `https://michaeljustice.dev`, configured in `app/site.ts`.
+`app/sitemap.ts` lists the single page, and `app/robots.ts` allows crawling and advertises
+the sitemap. Section anchors and project dialogs are not separate sitemap pages.
+Requests to `www.michaeljustice.dev` permanently redirect to the canonical host while
+preserving paths and query parameters. Vercel handles HTTP-to-HTTPS redirects.
+
+The shared-link image is `public/images/social-preview.png` (1200 × 630). Its editable
+source is `docs/branding/social-preview.svg`. The SVG icon, ICO favicon, and Apple icon
+use the site's navy and orange palette. Run `node scripts/generate-brand-assets.mjs`
+to regenerate the PNG and ICO files with the installed Next.js image tooling.
+
+See [the launch checklist](docs/launch-checklist.md) for Search Console verification,
+live checks, and profile copy prepared for distribution.
+
 ## Code quality
 
 - `npm run lint` checks Next.js Core Web Vitals, React Hooks, accessibility, TypeScript, unused variables, and basic code quality. Warnings fail the check.
