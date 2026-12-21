@@ -35,6 +35,16 @@ it('stays closed without a selection, opens with initial focus, and closes when 
     'rel',
     'noopener noreferrer',
   );
+  rerender(
+    <ProjectDialog
+      selected={{ ...fullProject, urlLabel: 'View source on GitHub' }}
+      onClose={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole('link', { name: /View source on GitHub/ })).toHaveAttribute(
+    'href',
+    project.url,
+  );
   rerender(<ProjectDialog selected={null} onClose={vi.fn()} />);
   expect(container.querySelector('dialog')).not.toHaveAttribute('open');
 });

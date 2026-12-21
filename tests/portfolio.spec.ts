@@ -224,6 +224,12 @@ test('wheel scrolling moves between pages', async ({ page }) => {
 
 for (const project of [
   {
+    name: 'Path Converter',
+    category: 'Software',
+    count: 3,
+    cover: '/images/path-converter/desktop-dark.webp',
+  },
+  {
     name: 'Rosie / Lithophane lamp',
     category: 'Making',
     count: 7,
@@ -390,7 +396,7 @@ test('mobile menu, filtering, and resume download work', async ({ page, request 
   await page.getByRole('button', { name: 'Making', exact: true }).click();
   await expect(page.locator('.project-card')).toHaveCount(5);
   await page.getByRole('button', { name: 'All work', exact: true }).click();
-  await expect(page.locator('.project-card')).toHaveCount(9);
+  await expect(page.locator('.project-card')).toHaveCount(10);
   const resume = await request.get('/resume/michael-justice-resume.pdf');
   expect(resume.ok()).toBe(true);
   expect(resume.headers()['content-type']).toContain('application/pdf');
@@ -584,7 +590,7 @@ for (const width of [320, 1440]) {
     );
     await expect(dialog).not.toBeVisible();
     await page.getByRole('button', { name: 'All work', exact: true }).click();
-    await expect(page.locator('.project-card')).toHaveCount(9);
+    await expect(page.locator('.project-card')).toHaveCount(10);
   });
 }
 
@@ -594,7 +600,7 @@ test('all work is the default and work copy follows the selected category', asyn
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('.project-card')).toHaveCount(9);
+  await expect(page.locator('.project-card')).toHaveCount(10);
   await expect(
     page.getByRole('heading', { name: 'Thoughtfully Engineered. Personally Made.' }),
   ).toBeVisible();
@@ -608,21 +614,21 @@ test('all work is the default and work copy follows the selected category', asyn
   await expect(heading).toBeVisible();
   await expect(page.locator('.work-footnote')).toBeVisible();
   await expect(page.locator('#work .section-heading > p')).toContainText(
-    'Four production applications.',
+    'Professional applications and personal tools.',
   );
   for (const category of ['All work', 'Making']) {
     await page.getByRole('button', { name: category, exact: true }).click();
     await expect(heading).toHaveCount(0);
     await expect(page.locator('.work-footnote')).toHaveCount(0);
     await expect(page.locator('#work .section-heading > p')).not.toContainText(
-      'Four production applications.',
+      'Professional applications and personal tools.',
     );
     await expect(page.locator('#work')).not.toContainText('BUILT TO SOLVE REAL PROBLEMS.');
   }
   await software.click();
   await expect(heading).toBeVisible();
   await expect(page.locator('.work-footnote')).toBeVisible();
-  await expect(page.locator('.project-card')).toHaveCount(4);
+  await expect(page.locator('.project-card')).toHaveCount(5);
 });
 
 test('email copying reports both success and failure', async ({ page }) => {

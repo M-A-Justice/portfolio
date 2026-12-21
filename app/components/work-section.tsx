@@ -9,8 +9,11 @@ const workCopy = {
   Software: {
     heading: 'Built for real people.',
     subheading: 'Measured by real impact.',
-    introduction: ['Four production applications.', 'From interface to infrastructure.'],
-    note: 'SELECTED CONTRIBUTIONS AT DEN DEFENDERS',
+    introduction: [
+      'Professional applications and personal tools.',
+      'From interface to infrastructure.',
+    ],
+    note: 'PROFESSIONAL & PERSONAL PROJECTS',
   },
   'All work': {
     heading: 'Thoughtfully Engineered.',

@@ -68,6 +68,7 @@ export type Project = {
   detail: string;
   outcome: string;
   url: string | null;
+  urlLabel?: string;
 };
 
 export const projects: Project[] = [
@@ -536,6 +537,59 @@ export const projects: Project[] = [
   },
   {
     id: '05',
+    title: 'From regex to the desktop.',
+    name: 'Path Converter',
+    category: 'Software',
+    context: 'Personal project',
+    tags: ['React', 'Regular expressions', 'Electron'],
+    image: '/images/path-converter/desktop-dark.webp',
+    imageAlt:
+      'Path Converter in dark mode showing a Windows path converted to WSL notation and a searchable conversion history.',
+    imageWidth: 1080,
+    imageHeight: 1403,
+    className: 'path-converter',
+    description:
+      'An offline utility for converting file and folder paths between Windows, Unix, and WSL notation, with copy controls and a searchable local history.',
+    detail:
+      'I originally built Path Converter about six years ago to learn regular expressions. I recently revisited it, refreshed the React interface, and packaged it with Electron as a desktop application. The same conversion logic powers the desktop app and browser version, with automatic path detection, light and dark themes, and saved conversions that can be searched and reordered.',
+    buildDetails: [
+      {
+        title: 'Learning through a useful tool',
+        description:
+          'Regular expressions identify path formats and handle separator replacement and Windows-to-WSL drive notation. Conversion changes the path text without accessing or moving files.',
+      },
+      {
+        title: 'From browser to desktop',
+        description:
+          'Electron loads the packaged interface locally without an HTTP server. The renderer is sandboxed with Node integration disabled, while conversion history and theme preferences stay on the device.',
+      },
+    ],
+    screenshots: [
+      {
+        src: '/images/path-converter/desktop-light.webp',
+        width: 1080,
+        height: 1403,
+        alt: 'Path Converter in light mode with path conversion controls and saved conversion history.',
+        caption: 'Desktop / Light theme and conversion history',
+        wide: true,
+      },
+      {
+        src: '/images/path-converter/mobile-dark.webp',
+        width: 390,
+        height: 1240,
+        alt: 'Mobile dark theme with a converted path, copy control, and saved conversions.',
+        caption: 'Mobile / Responsive browser layout',
+      },
+    ],
+    mediaCredit:
+      'Personal project. Actual interface screenshots from the Path Converter repository.',
+    outcome:
+      'A regex learning exercise developed into a reusable offline tool, with Electron packaging for Windows, macOS, and Linux.',
+    url: 'https://github.com/M-A-Justice/path-converter',
+    urlLabel: 'View source on GitHub',
+  },
+  {
+    id: '06',
     title: 'An eye that comes to life.',
     name: 'Barad-dûr / Eye of Sauron totem',
     category: 'Making',
@@ -787,7 +841,7 @@ export const projects: Project[] = [
     url: null,
   },
   {
-    id: '06',
+    id: '07',
     title: 'A photograph, brought to light.',
     name: 'Kolohe / Lithophane lamp',
     category: 'Making',
@@ -845,7 +899,7 @@ export const projects: Project[] = [
     url: null,
   },
   {
-    id: '07',
+    id: '08',
     title: 'Made in memory of Mocha.',
     name: 'Mocha / Lithophane lamp & plant holder',
     category: 'Making',
@@ -879,7 +933,7 @@ export const projects: Project[] = [
     url: null,
   },
   {
-    id: '08',
+    id: '09',
     title: 'A little moon, in memory of Luna.',
     name: 'Luna / Moon lithophane lamp',
     category: 'Making',
@@ -1162,7 +1216,7 @@ export const projects: Project[] = [
     url: null,
   },
   {
-    id: '09',
+    id: '10',
     name: 'Rosie / Lithophane lamp',
     title: 'A light in memory of Rosie.',
     category: 'Making',

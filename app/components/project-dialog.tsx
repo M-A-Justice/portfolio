@@ -17,6 +17,7 @@ export default function ProjectDialog({
 }) {
   const projectGallery = selected?.gallery ?? selected?.screenshots;
   const dialogRef = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
     if (selected) {
       dialogRef.current?.showModal();
@@ -24,11 +25,13 @@ export default function ProjectDialog({
       document.getElementById('project-title')?.focus();
     } else dialogRef.current?.close();
   }, [selected]);
+
   function closeProject() {
     dialogRef.current?.querySelectorAll('video').forEach((video) => video.pause());
     dialogRef.current?.close();
     onClose();
   }
+
   return (
     <dialog
       ref={dialogRef}
@@ -116,19 +119,21 @@ export default function ProjectDialog({
                 ? `Professional work at Den Defenders. These are actual screenshots of ${selected.name}.`
                 : 'Professional work at Den Defenders. Photography is illustrative, rather than a screenshot of the application.')}
           </p>
-          {selected.url && (
-            <a
-              href={selected.url}
-              className="dialog-contact"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit project website <ArrowUpRight size={16} />
+          <div className="dialog-actions">
+            {selected.url && (
+              <a
+                href={selected.url}
+                className="dialog-contact"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {selected.urlLabel ?? 'Visit project website'} <ArrowUpRight size={16} />
+              </a>
+            )}
+            <a href="#contact" onClick={closeProject} className="dialog-contact">
+              Talk about a project <ArrowRight size={16} />
             </a>
-          )}
-          <a href="#contact" onClick={closeProject} className="dialog-contact">
-            Talk about a project <ArrowRight size={16} />
-          </a>
+          </div>
         </>
       )}
     </dialog>
