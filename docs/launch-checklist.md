@@ -2,6 +2,17 @@
 
 Canonical address: **https://michaeljustice.dev**
 
+## Current status
+
+Deployment checked on 2026-12-22 at approximately 05:50 UTC (2026-12-21 Pacific), after commit `a520ae0`.
+
+- **Verified live:** HTTPS, HTTP/www redirects, path/query preservation, canonical and sharing metadata, robots, sitemap, icons, social image, updated résumé, project ownership copy, and sample video playback in desktop/mobile Chromium emulation.
+- **Search Console:** connected through Cloudflare. The live URL test passed with crawling and indexing allowed and the correct declared canonical; the owner confirmed requesting indexing. Sitemap submission status is not yet confirmed.
+- **Still manual:** physical iPhone/Android review, previews in the social apps you use, and the Vercel Analytics dashboard.
+- **Distribution:** GitHub profile already has the domain; repository website field, LinkedIn Featured/contact website, and email signature still need account-side edits. Copy is provided below.
+
+See [the audit](live-site-audit.md) for the checks and their limits.
+
 ## Ready in the code
 
 - Canonical link, Open Graph URL, and large social-image card use the production origin.
@@ -14,7 +25,7 @@ Canonical address: **https://michaeljustice.dev**
 
 ## Search Console — connected by the owner
 
-The owner confirmed on 2026-12-21 that the Cloudflare-managed domain is connected to Google Search Console. The remaining actions after deployment are sitemap submission and homepage inspection (steps 6–8 below). The verification steps are retained for reference.
+The owner confirmed that the Cloudflare-managed domain is connected to Google Search Console and that homepage indexing was requested. The supplied live-test screenshot shows a successful fetch, crawling/indexing allowed, and `https://michaeljustice.dev/` as the declared canonical. This confirms eligibility, not actual inclusion in Google's index. Sitemap submission status and Google's eventual indexing decision remain to be checked. The setup steps below are retained for reference.
 
 1. Sign in to [Google Search Console](https://search.google.com/search-console) with the Google account that should own the site.
 2. Add a **Domain** property for `michaeljustice.dev` (no protocol or path).
@@ -81,6 +92,8 @@ For a profile README:
 ### Résumé and email signature
 
 The public PDF and Markdown résumé now include the portfolio address. For an email signature:
+
+Open [the formatted email signature](email-signature.html) in a browser and copy its rendered text into your mail app's signature editor. A plain-text version is also available in [email-signature.txt](email-signature.txt).
 
 ```text
 Michael Justice

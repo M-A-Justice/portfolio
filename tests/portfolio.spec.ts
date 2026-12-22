@@ -56,6 +56,17 @@ test('rings remain within their viewport and respect motion preferences', async 
   expect(await paths.first().getAttribute('d')).toBe(still);
 });
 
+test('hero introduction stays near the top in tall mobile capture viewports', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 12000 });
+  await page.goto('/');
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toBeVisible();
+  const bounds = await heading.boundingBox();
+  expect(bounds!.y + bounds!.height).toBeLessThan(900);
+  const work = await page.locator('#work').boundingBox();
+  expect(work!.y).toBeLessThan(1300);
+});
+
 for (const viewport of [
   { width: 1346, height: 698 },
   { width: 1440, height: 900 },

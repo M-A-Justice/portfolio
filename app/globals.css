@@ -1607,6 +1607,8 @@ main:focus,
   scroll-margin-top: 0;
 }
 .hero.page-panel {
+  /* Tall capture viewports should not push the introduction far below the header. */
+  min-height: min(calc(100svh - var(--header-height)), 1100px);
   display: flex;
   flex-direction: column;
   padding-top: 0;

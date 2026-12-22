@@ -1,10 +1,31 @@
 # Live-site acceptance audit
 
-Checked **2026-12-21**, against **https://michaeljustice.dev** before deploying the search/sharing changes in this working tree.
+Baseline checked **2026-12-21**, against **https://michaeljustice.dev** before deploying the search/sharing changes. Post-deployment results are recorded below.
+
+## Post-deployment verification
+
+Checked **2026-12-22 at approximately 05:50 UTC** (2026-12-21 Pacific), after commit `a520ae0` was pushed.
+
+- HTTPS returns 200 with HSTS. HTTP and HTTPS www requests return 308 to the preferred HTTPS host.
+- The www redirect preserves `/resume/michael-justice-resume.pdf?source=check` exactly.
+- The production browser metadata test passed against the live domain: one canonical link, production Open Graph URL, absolute social-image URLs, large Twitter card, working icons, 1200 × 630 image, sitemap, and robots file.
+- The deployed résumé is byte-for-byte identical to the updated local PDF containing the portfolio link.
+- The first software project's new ownership details are visible in its live dialog.
+- The first Luna maker video played beyond 0.2 seconds with no playback error in desktop Chromium and Pixel 7 Chromium emulation; both dialogs closed normally. No page errors were recorded in either session.
+- Google Search Console is connected by the owner. The supplied live-test screenshot confirms a successful fetch, crawling/indexing allowed, and the correct declared canonical. The owner confirmed requesting indexing. Sitemap submission status and actual indexing/Google-selected canonical remain unconfirmed.
+- Physical phone checks, previews in actual social apps, and verification in the Vercel Analytics dashboard remain manual checks.
+
+The functional and loading tables below retain the **pre-deployment baseline**, including issues that the verified deployment has now resolved.
+
+## Search Console screenshot follow-up
+
+The owner reported a Search Console screenshot showing the header above an apparently blank hero. A 412 × 12000 mobile viewport reproduced that appearance on the live site: the viewport-height hero positioned the headline at approximately y=5790. This demonstrates a matching layout failure; the exact viewport used by Google's capture has not been independently confirmed.
+
+The local fix caps the hero's minimum height at 1100px. In the same tall viewport the headline moves to approximately y=378, and the ordinary 412 × 915 mobile layout is unchanged. Both cases were checked with JavaScript enabled and disabled. The production build, repository checks, 44 unit tests, and ten browser tests (the tall-view regression plus existing portrait/landscape layouts) passed. The fix is not yet deployed; rerun Search Console's live URL test and inspect a fresh screenshot after deployment.
 
 ## Functional results
 
-| Check                                      | Result on current deployment                                               |
+| Check                                      | Result on baseline deployment                                              |
 | ------------------------------------------ | -------------------------------------------------------------------------- |
 | HTTPS, normal certificate validation       | 200; HSTS present                                                          |
 | HTTP → HTTPS                               | 308 to `https://michaeljustice.dev/`                                       |
@@ -43,8 +64,8 @@ The initial functional pass transferred approximately 544 KiB on desktop and 364
 
 Local validation of the prepared change passed the production build, repository checks, all 44 unit tests, and two production browser tests for metadata/assets and host redirects. The updated résumé was checked to retain all original text and links, with one additional portfolio link. These local results do not mean the change has been deployed.
 
-1. Deploy and repeat redirect, canonical, sitemap, robots, favicon, social-image, and résumé-link checks using [the launch checklist](launch-checklist.md).
-2. The owner has connected the Cloudflare-managed domain to Google Search Console. After deployment, submit the sitemap, inspect the live URL, and review indexing after Google's crawl.
+1. Deployment and public metadata/redirect checks are complete. Keep [the launch checklist](launch-checklist.md) for future changes.
+2. The owner has connected the Cloudflare-managed domain to Google Search Console. Submit the sitemap, inspect the live URL, and review indexing after Google's crawl.
 3. Review on physical iPhone/Safari and Android/Chrome. Confirm native PDF download handling, video playback, touch interactions, and clipboard behavior.
 4. Keep videos on demand. The largest current clip is about 29.2 MB; mobile playback on a slow connection may benefit from a smaller rendition if real use reveals buffering.
 5. Leave custom click tracking deferred as requested; existing Vercel page views and traffic-source reporting remain the available measurement.
